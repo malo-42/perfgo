@@ -78,7 +78,7 @@ export async function benchmarkPage(p: Page, idText: string, nameText: string): 
         h(
           "p",
           { class: "muted small" },
-          "One row per commit, newest first: its latest measurement. A commit measured before benchwatch kept the dates of the commits takes the date of its measurement.",
+          "One row per commit, newest first: its latest measurement. A commit measured before perfgo kept the dates of the commits takes the date of its measurement.",
         ),
     ),
   );

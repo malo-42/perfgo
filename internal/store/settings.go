@@ -9,7 +9,7 @@ import (
 )
 
 // Settings are the measurement settings of a repository, stored as JSON in
-// repositories.settings. A zero field means "the default of benchwatch"
+// repositories.settings. A zero field means "the default of perfgo"
 // (see Resolved), so the defaults can change without a migration.
 type Settings struct {
 	Threshold float64 `json:"threshold,omitzero"` // regression threshold in percent; 0: DefaultThreshold
@@ -19,7 +19,7 @@ type Settings struct {
 	Packages  string  `json:"packages,omitzero"`  // package pattern; empty: ./...
 }
 
-// Default measurement settings, the same as those of bw compare.
+// Default measurement settings, the same as those of perfgo compare.
 const (
 	DefaultThreshold = 5.0
 	DefaultAlpha     = 0.05

@@ -4,8 +4,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/stats"
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/stats"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 // The JSON types of the API. They are separate from the rows of the store:
@@ -25,7 +25,7 @@ func userJSON(u store.User) User {
 }
 
 // Settings are the measurement settings of a repository, with the defaults
-// of benchwatch filled in.
+// of perfgo filled in.
 type Settings struct {
 	Threshold float64 `json:"threshold"`
 	Alpha     float64 `json:"alpha"`
@@ -116,7 +116,7 @@ func pointJSON(p store.BenchmarkHistoryRow) Point {
 	}
 }
 
-// Run is one execution of benchwatch on a commit.
+// Run is one execution of perfgo on a commit.
 type Run struct {
 	ID           int64      `json:"id"`
 	RepositoryID int64      `json:"repository_id"`

@@ -16,12 +16,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/bench"
-	"github.com/malo-42/benchwatch/internal/explain"
-	"github.com/malo-42/benchwatch/internal/queue"
-	"github.com/malo-42/benchwatch/internal/sandbox"
-	"github.com/malo-42/benchwatch/internal/store"
-	"github.com/malo-42/benchwatch/internal/store/storetest"
+	"github.com/malo-42/perfgo/internal/bench"
+	"github.com/malo-42/perfgo/internal/explain"
+	"github.com/malo-42/perfgo/internal/queue"
+	"github.com/malo-42/perfgo/internal/sandbox"
+	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/internal/store/storetest"
 )
 
 // localSandbox runs the commands on this machine, with the environment of
@@ -478,7 +478,7 @@ func TestMeasureMergeBase(t *testing.T) {
 }
 
 // recordingSandbox notes, for each command, whether it got the variable
-// BW_TEST_GIT.
+// PERFGO_TEST_GIT.
 type recordingSandbox struct {
 	Sandbox
 	notes *[]string
@@ -491,7 +491,7 @@ func (r recordingSandbox) Exec(ctx context.Context, dir string, env []string, na
 	} else if len(args) > 0 {
 		cmd += " " + args[0]
 	}
-	*r.notes = append(*r.notes, fmt.Sprintf("%s %v", cmd, slices.Contains(env, "BW_TEST_GIT=1")))
+	*r.notes = append(*r.notes, fmt.Sprintf("%s %v", cmd, slices.Contains(env, "PERFGO_TEST_GIT=1")))
 	return r.Sandbox.Exec(ctx, dir, env, name, args...)
 }
 
@@ -505,7 +505,7 @@ func TestMeasureGitEnv(t *testing.T) {
 	var asked store.Repository
 	f.m.GitEnv = func(_ context.Context, repo store.Repository) ([]string, error) {
 		asked = repo
-		return []string{"BW_TEST_GIT=1"}, nil
+		return []string{"PERFGO_TEST_GIT=1"}, nil
 	}
 	if err := f.m.Handle(t.Context(), f.job); err != nil {
 		t.Fatal(err)

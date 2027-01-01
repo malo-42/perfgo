@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/malo-42/benchwatch/internal/sandbox"
+	"github.com/malo-42/perfgo/internal/sandbox"
 )
 
 // startSandbox checks the sandbox settings and Docker, removes the
@@ -63,8 +63,8 @@ func checkMounts(ctx context.Context, spec sandbox.Spec, workDir, cacheDir strin
 		return err
 	}
 	defer func() { err = errors.Join(err, d.Close()) }()
-	hint := "when the worker runs in a container, mount BENCHWATCH_WORK_DIR and BENCHWATCH_CACHE_DIR from the Docker host at the same paths, writable by BENCHWATCH_SANDBOX_USER"
-	out, err := d.Exec(ctx, dir, nil, "sh", "-c", `cat token && touch written "$1/.benchwatch-check" && rm "$1/.benchwatch-check"`, "sh", cacheDir)
+	hint := "when the worker runs in a container, mount PERFGO_WORK_DIR and PERFGO_CACHE_DIR from the Docker host at the same paths, writable by PERFGO_SANDBOX_USER"
+	out, err := d.Exec(ctx, dir, nil, "sh", "-c", `cat token && touch written "$1/.perfgo-check" && rm "$1/.perfgo-check"`, "sh", cacheDir)
 	if err != nil {
 		return fmt.Errorf("%w (%s and %s): %w; %s", errMounts, workDir, cacheDir, err, hint)
 	}

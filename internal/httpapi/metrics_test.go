@@ -78,12 +78,12 @@ func TestMetrics(t *testing.T) {
 		{"none", "404", 1},
 		{"none", "405", 1},
 	} {
-		got, _ := metricValue(t, reg, "benchwatch_http_requests_total", map[string]string{"route": tt.route, "code": tt.code})
+		got, _ := metricValue(t, reg, "perfgo_http_requests_total", map[string]string{"route": tt.route, "code": tt.code})
 		if got != tt.want {
 			t.Errorf("requests{route=%q, code=%q} = %v, want %v", tt.route, tt.code, got, tt.want)
 		}
 	}
-	if n, _ := metricValue(t, reg, "benchwatch_http_request_duration_seconds", map[string]string{"route": "GET /healthz"}); n != 2 {
+	if n, _ := metricValue(t, reg, "perfgo_http_request_duration_seconds", map[string]string{"route": "GET /healthz"}); n != 2 {
 		t.Errorf("durations of GET /healthz: %v, want 2", n)
 	}
 
@@ -91,12 +91,12 @@ func TestMetrics(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n, _ := metricValue(t, reg, "benchwatch_event_streams", nil); n != 1 {
-		t.Errorf("benchwatch_event_streams = %v with one stream", n)
+	if n, _ := metricValue(t, reg, "perfgo_event_streams", nil); n != 1 {
+		t.Errorf("perfgo_event_streams = %v with one stream", n)
 	}
 	s.hub.unsubscribe(sub)
-	if n, _ := metricValue(t, reg, "benchwatch_event_streams", nil); n != 0 {
-		t.Errorf("benchwatch_event_streams = %v after the stream", n)
+	if n, _ := metricValue(t, reg, "perfgo_event_streams", nil); n != 0 {
+		t.Errorf("perfgo_event_streams = %v after the stream", n)
 	}
 }
 

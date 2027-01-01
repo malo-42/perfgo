@@ -10,13 +10,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/malo-42/benchwatch/internal/github"
-	"github.com/malo-42/benchwatch/internal/queue"
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/github"
+	"github.com/malo-42/perfgo/internal/queue"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 // WebhookResult is the answer to a webhook delivery. GitHub shows it in
-// the recent deliveries of the App, which helps to see what benchwatch
+// the recent deliveries of the App, which helps to see what perfgo
 // did with an event.
 type WebhookResult struct {
 	Result string `json:"result"`          // what was done, for humans
@@ -119,7 +119,7 @@ func (s *Server) onPullRequest(ctx context.Context, ev *github.PullRequestEvent)
 	case "closed":
 		return s.closePullRequest(ctx, ev)
 	case "labeled":
-		if ev.Label != nil && ev.Label.Name == queue.ApprovalLabel {
+		if ev.Label != nil && queue.IsApprovalLabel(ev.Label.Name) {
 			return s.approval(ctx, ev)
 		}
 		return ignored("label %q", labelName(ev.Label)), nil

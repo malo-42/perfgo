@@ -73,9 +73,10 @@ type statusWriter struct {
 }
 
 func (sw *statusWriter) WriteHeader(status int) {
-	if sw.status == 0 {
-		sw.status = status
+	if sw.status != 0 {
+		return
 	}
+	sw.status = status
 	sw.ResponseWriter.WriteHeader(status)
 }
 

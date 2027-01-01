@@ -11,14 +11,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/github"
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/github"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 const (
 	// oauthCookie keeps the state of a sign-in, from /auth/login to
 	// /auth/callback.
-	oauthCookie = "bw_oauth"
+	oauthCookie = "perfgo_oauth"
 	// signInTime is how long a user has to authorize the App on GitHub.
 	signInTime = 10 * time.Minute
 	// signInTimeout bounds the calls to GitHub of the callback.
@@ -127,7 +127,7 @@ func (s *Server) callback(w http.ResponseWriter, r *http.Request) error {
 }
 
 // saveSignIn records the user and replaces their access with their roles
-// on the repositories that benchwatch knows, in one transaction.
+// on the repositories that perfgo knows, in one transaction.
 func (s *Server) saveSignIn(ctx context.Context, ghUser github.User, repos []github.UserRepository) (store.User, error) {
 	return store.InTx(ctx, s.store, func(q *store.Queries) (store.User, error) {
 		u, err := q.UpsertUser(ctx, store.UpsertUserParams{GitHubID: ghUser.ID, Login: ghUser.Login, Name: ghUser.Name, AvatarURL: ghUser.AvatarURL})

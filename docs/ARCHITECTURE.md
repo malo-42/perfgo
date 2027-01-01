@@ -1,135 +1,71 @@
-# benchwatch architecture
+# Architecture
 
-## Overview
+perfgo has a standalone CLI and an optional self-hosted service. Both share the same measurement and explanation code.
 
-benchwatch runs the Go benchmarks of a repository on every pull request and detects performance regressions with sound statistics.
-When a benchmark gets slower, it explains why by crossing compiler decisions (escape analysis, inlining) with CPU and memory profiles.
-It ships as a standalone CLI, `bw`, and as a service made of a GitHub App, an API and workers.
+## Components
 
-```mermaid
-flowchart LR
-    GH[GitHub] -- webhooks --> API[cmd/api]
-    API -- sign-in --> GH
-    B[Browser] -- dashboard, REST, SSE --> API
-    API <-- jobs, results --> PG[(PostgreSQL)]
-    W[cmd/worker] <-- jobs, results --> PG
-    W -- runs code in --> D[Docker containers]
-    W -- checks, comments --> GH
-    BW[cmd/bw] -- local git repo --> BW
-```
-
-## Binaries
-
-| Binary | Role | May touch | Must not touch |
-| --- | --- | --- | --- |
-| `cmd/bw` | Compares two versions of the code locally, with no server. | Git, the Go toolchain, the local filesystem | PostgreSQL, Docker, the HTTP API |
-| `cmd/api` | Receives webhooks, signs users in, serves the REST API, real-time events and the frontend. | PostgreSQL, the GitHub API for sign-in only | Docker, untrusted code |
-| `cmd/worker` | Takes jobs from the queue, measures, compares and explains. | PostgreSQL, Docker, the GitHub API | Incoming HTTP traffic, but for its private admin address |
-
-`cmd/api` and `cmd/worker` never call each other: they only talk through PostgreSQL.
-
-## Packages
-
-| Package | Role |
+| Component | Responsibility |
 | --- | --- |
-| `internal/bench` | Runs Go benchmarks and parses their results. |
-| `internal/stats` | Compares two series of measurements. |
-| `internal/workspace` | Prepares the code versions to compare. |
-| `internal/explain` | Finds the probable cause of a regression. |
-| `internal/github` | Talks to the GitHub API as an App or a user, and verifies webhooks. |
-| `internal/sandbox` | Runs untrusted code in a disposable container. |
-| `internal/store` | Provides access to the database ([data model](database.md)). |
-| `internal/queue` | Manages the job queue in PostgreSQL. |
-| `internal/config` | Loads and validates the configuration. |
-| `internal/httpapi` | Serves the REST API, webhooks, real-time events and the dashboard. |
-| `web` | The dashboard, in TypeScript, and its build embedded with `go:embed`. |
-| `internal/admin` | Serves the metrics, profiles and health checks of the API and the worker on a private address. |
+| `cmd/perfgo` | Compare local Git versions without a server or Docker. |
+| `cmd/api` | Verify webhooks, serve REST/SSE and the embedded dashboard, handle OAuth. |
+| `cmd/worker` | Claim jobs, run measurements in Docker and publish results. |
+| `internal/workspace` | Resolve and extract Git versions into temporary directories. |
+| `internal/bench` | Compile once, alternate benchmark runs, parse samples and assign verdicts. |
+| `internal/stats` | Medians, exact confidence intervals and exact Mann–Whitney U tests. |
+| `internal/explain` | Diff compiler decisions, profiles and static call graphs. |
+| `internal/store` | PostgreSQL access, embedded migrations, transactions and sqlc queries. |
+| `internal/queue` | Transactional jobs, `SKIP LOCKED`, `LISTEN/NOTIFY`, retries and heartbeats. |
+| `internal/sandbox` | Disposable, restricted containers for untrusted code. |
+| `internal/github` | App authentication, webhooks, checks, comments and OAuth. |
+| `internal/httpapi`, `web` | REST API, webhook handling, SSE and the TypeScript dashboard. |
+| `internal/admin` | Private metrics, pprof and health endpoints. |
 
-Dependency rules, enforced by `depguard` in `.golangci.yml`:
+The API and worker never call each other; PostgreSQL is their only channel ([ADR 0001](adr/0001-postgresql-only-channel.md)).
 
-- **stats-pur**: `internal/stats` only depends on the standard library.
-- **coeur**: `internal/bench`, `internal/stats` and `internal/explain` do not depend on infrastructure (`store`, `queue`, `httpapi`, `github`, `sandbox`, `config`).
-- **cli-autonome**: `cmd/bw` does not import `store`, `queue`, `httpapi`, `sandbox` or `config`, so it runs without a server or Docker.
+## Dependency rules
+
+`.golangci.yml` enforces three boundaries:
+
+- `stats-pure`: `internal/stats` uses only the standard library.
+- `core`: benchmark, statistics and explanation packages do not import infrastructure.
+- `cli-standalone`: `cmd/perfgo` does not import the store, queue, HTTP API, sandbox or configuration.
 
 ## Comparison pipeline
 
-| Step | What happens | Package |
-| --- | --- | --- |
-| 1. Versions | Resolve `main`, `.`, `pr:12`… and extract each one into a temporary directory (git worktree or copy). | `workspace` |
-| 2. Build | Compile one test binary per version with `go test -c`. | `bench` |
-| 3. Measure | Run both binaries alternately (A, B, A, B…) and parse the output. | `bench` |
-| 4. Compare | Test each benchmark with Mann-Whitney and the regression threshold. | `stats` |
-| 5. Explain | For regressions, diff compiler decisions and pprof profiles. | `explain` |
-| 6. Report | Print the verdict first, then the evidence (terminal, PR comment or check). | `cmd/bw`, `github` |
+1. Resolve `HEAD`, `.`, branches, tags, `A...B` or `pr:N`; extract each version.
+2. Compile one test binary per version with `go test -c`.
+3. Run base and head alternately (A, B, A, B…) to cancel drift.
+4. Compare each benchmark and unit with a two-sided Mann–Whitney U test.
+5. Report a regression or improvement only when p < `alpha` (0.05 by default) and the median changes by at least `threshold` (5% by default).
+6. For regressions, rank up to three clues from changed escape/inlining decisions and increased CPU/allocation shares.
 
-## Pull request flow
+The report contains medians and exact 95% confidence intervals, not just averages. Verdicts are `regression`, `improvement`, `negligible`, unchanged (`~`), uncertain (`?`) and `modified`. Explanations are evidence-ranked clues, not proofs ([ADR 0002](adr/0002-mann-whitney.md)).
 
-```mermaid
-sequenceDiagram
-    participant GH as GitHub
-    participant API as cmd/api
-    participant PG as PostgreSQL
-    participant W as cmd/worker
-    participant D as Docker
+Modified benchmarks are marked unreliable. Changed functions outside the approximate static call graph are reported as uncovered; if no benchmark reaches the changes, no compilation is started.
 
-    GH->>API: 1. webhook (signed pull_request event)
-    API->>API: 2. verify signature
-    API->>PG: 2. run, measure job and publish job, one transaction
-    API-->>GH: 2. 202 Accepted
-    PG-->>W: 3. NOTIFY, worker takes the job
-    W->>D: 3. build and run base and PR alternately (no network)
-    D-->>W: 3. raw samples
-    W->>W: 4. compare series, verdict per benchmark
-    W->>W: 5. if regression, find probable cause
-    W->>PG: store results and a publish job
-    W->>GH: 6. check (green or red) and single PR comment
+## Service flow
+
+```text
+GitHub -> signed webhook -> API -> PostgreSQL jobs/results <- worker
+   ^                                                   |-> Docker measurements
+   |                                                   |-> checks and comments
+Browser -> REST / SSE / dashboard <- API ----------------^
 ```
 
-Every step runs today, and the dashboard follows each run live. The GitHub App is described in [github-app.md](github-app.md), the job queue, the worker pools and the measure and publish jobs in [worker.md](worker.md), the REST API that serves the results in [api.md](api.md), and the dashboard in [dashboard.md](dashboard.md). Only the worker publishes to GitHub, through `publish` jobs ([ADR 0004](adr/0004-github-par-les-jobs.md)).
+The API writes a run and its jobs in one transaction and answers without waiting for GitHub. Workers claim jobs, store samples and findings, then enqueue publication. Publication jobs reread current state, use a digest to avoid duplicate calls and hold a PostgreSQL advisory lock per run or pull request ([ADR 0004](adr/0004-github-publish-jobs.md)).
 
-## REST API
+PostgreSQL `LISTEN/NOTIFY` feeds server-sent events. One listener per API process fans events out without blocking on slow browsers; reconnecting streams reread current state ([ADR 0005](adr/0005-sse-frameworkless-dashboard.md)).
 
-`cmd/api` builds its dependencies by hand in `main.go` (store, `httpapi.Server`, `http.Server`) and serves `internal/httpapi`. Each request goes through the same chain:
+## HTTP and data
 
-| Layer | Role |
-| --- | --- |
-| request ID | reuses a valid `X-Request-ID` or creates one, sends it back, puts it in the context |
-| log | one `slog` line per request, with the route pattern, the status, the duration and the user |
-| recover | a panic becomes a `500` and a log line with the stack |
-| router | `http.ServeMux`; an unknown path or method gets the JSON error format too |
-| rate limit | a token bucket per client address (`/api` and `/auth`) |
-| cross-origin | `http.CrossOriginProtection` refuses `POST` and `PATCH` from other origins |
-| timeout | a 10 s context, passed down to the database |
-| session | the `bw_session` cookie, looked up by its hash; the user goes in the context |
+`internal/httpapi` uses `http.ServeMux` with request IDs, structured logs, panic recovery, rate limits, cross-origin protection, timeouts and hashed session tokens. Errors share one JSON shape with stable codes. Lists use opaque cursors. The OpenAPI 3.1 source is `internal/httpapi/openapi.json`, served at `/api/openapi.json`.
 
-`POST /webhooks/github` only gets the timeout: GitHub is not rate limited, and the signature of each delivery replaces the session.
+PostgreSQL stores repositories, users/sessions, runs, samples, comparisons, findings, jobs and GitHub check state. Numbered migrations are embedded and applied transactionally. A binary refuses a database newer than itself.
 
-`GET /api/runs/{id}/events` streams the life of a run as server-sent events. PostgreSQL announces each new run and each change of status on the channel `run_events` (a trigger), and the worker its phases; one connection per API process listens and fans the events out to the streams of each run, without ever waiting for a slow one ([ADR 0005](adr/0005-sse-et-front-sans-framework.md)). Every `GET` outside `/api`, `/auth` and `/webhooks` gets the dashboard, embedded in the binary ([dashboard.md](dashboard.md)).
+## Security boundary
 
-Handlers return an error instead of writing one; a single function turns any error into the JSON error format, and hides the details of unexpected ones. Repositories that a user cannot see answer `404`, like those that do not exist.
+Pull-request code is untrusted. Dependency fetching is separate from measurement. Measurement containers have no network, a read-only root filesystem, no capabilities, `no-new-privileges`, bounded CPU/memory/processes and a non-root user. Containers are removed on success, error and cancellation; a stable label lets startup prune orphans.
 
-## Security
+Fork runs wait for a maintainer with write access to add `perfgo:run` (the legacy label is also accepted). Webhooks require a valid HMAC. Private repository tokens are short-lived, repository-scoped and passed through Git configuration rather than command lines or files.
 
-The measured code comes from strangers: a pull request can contain anything, including code that reads secrets or attacks the network.
-That is why it only runs inside a disposable container with no network (`--network none`), limited CPU, memory and processes, a read-only filesystem, a non-root user and no Linux capabilities. Dependencies are downloaded in a separate preparation step, before the network is cut.
-
-`internal/sandbox` implements this with the Docker SDK, removes every container even on errors or cancellation, and finds orphans by their label so that the worker can remove them at startup ([details](sandbox.md)).
-
-Pull requests from forks run only when their author is an owner, a member or a collaborator of the repository, or once a maintainer adds the label `benchwatch:run` ([details](github-app.md#pull-requests-from-forks)). Webhooks are refused without a valid HMAC signature. The worker fetches private repositories with a short-lived token, limited to one repository and to reading its contents, that never appears in a command line or a file.
-
-## Deployment and operations
-
-`docker compose up` runs PostgreSQL, the API and the worker on one machine, from images built by the [Dockerfile](../Dockerfile): distroless, the API as an unprivileged user. The worker creates the measurement containers with the Docker of the host, through its socket, and runs them as an unprivileged user ([ADR 0006](adr/0006-docker-de-l-hote.md)). Two profiles add Caddy, for HTTPS with a certificate from Let's Encrypt, and Prometheus, with alerts ([deploy.md](deploy.md)).
-
-Each binary serves a second HTTP server, its admin address, that users never reach: Prometheus metrics, `pprof` profiles, `/healthz` and `/readyz`. The API counts its requests by route, the worker its jobs by kind and outcome, and reports the queue as PostgreSQL sees it ([operations.md](operations.md)).
-
-GitHub Actions checks every push to `main` and every pull request: `go vet`, `golangci-lint`, `go test -race` against PostgreSQL, `govulncheck`, the checks of the dashboard, and the whole stack started with `docker compose up`. A tag `v1.2.3` publishes the images on ghcr.io and a GitHub release with the archives of `bw` ([release.md](release.md)).
-
-## Decisions
-
-- [ADR 0001: PostgreSQL is the only channel between API and worker](adr/0001-postgresql-seul-canal.md)
-- [ADR 0002: Regressions are judged with Mann-Whitney and a 5% threshold](adr/0002-mann-whitney.md)
-- [ADR 0003: The CLI comes first](adr/0003-cli-d-abord.md)
-- [ADR 0004: The worker publishes to GitHub through jobs](adr/0004-github-par-les-jobs.md)
-- [ADR 0005: Server-sent events, and a dashboard without a framework](adr/0005-sse-et-front-sans-framework.md)
-- [ADR 0006: The worker drives the Docker of its host](adr/0006-docker-de-l-hote.md)
+The worker drives the host Docker through its socket; this is powerful and must be protected as root-equivalent access ([ADR 0006](adr/0006-host-docker.md)). See [operations](operations.md) for deployment and [development](development.md) for checks.

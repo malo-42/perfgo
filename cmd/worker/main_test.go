@@ -16,12 +16,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/bench"
-	"github.com/malo-42/benchwatch/internal/queue"
-	"github.com/malo-42/benchwatch/internal/sandbox"
-	"github.com/malo-42/benchwatch/internal/sandbox/sandboxtest"
-	"github.com/malo-42/benchwatch/internal/store"
-	"github.com/malo-42/benchwatch/internal/store/storetest"
+	"github.com/malo-42/perfgo/internal/bench"
+	"github.com/malo-42/perfgo/internal/queue"
+	"github.com/malo-42/perfgo/internal/sandbox"
+	"github.com/malo-42/perfgo/internal/sandbox/sandboxtest"
+	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/internal/store/storetest"
 )
 
 // syncBuffer is a bytes.Buffer safe for the logger and the test.
@@ -51,7 +51,7 @@ func TestRunBadConfig(t *testing.T) {
 }
 
 func TestRunFlags(t *testing.T) {
-	env := map[string]string{"DATABASE_URL": "postgres://db/bw", "BENCHWATCH_SANDBOX_USER": "65532:65532", "BENCHWATCH_ADMIN_ADDR": "127.0.0.1:1"}
+	env := map[string]string{"DATABASE_URL": "postgres://db/perfgo", "PERFGO_SANDBOX_USER": "65532:65532", "PERFGO_ADMIN_ADDR": "127.0.0.1:1"}
 	getenv := func(k string) string { return env[k] }
 	for _, tt := range []struct {
 		args           []string
@@ -64,10 +64,10 @@ func TestRunFlags(t *testing.T) {
 		{[]string{"-nope"}, "", 2, "", "flag provided but not defined"},
 		{[]string{"work"}, "", 2, "", `unexpected argument "work"`},
 		{[]string{"-healthcheck"}, "127.0.0.1:1", 1, "", "worker: admin: "}, // nothing listens
-		{[]string{"-healthcheck"}, "off", 2, "", "BENCHWATCH_ADMIN_ADDR=off"},
+		{[]string{"-healthcheck"}, "off", 2, "", "PERFGO_ADMIN_ADDR=off"},
 	} {
 		if tt.admin != "" {
-			env["BENCHWATCH_ADMIN_ADDR"] = tt.admin
+			env["PERFGO_ADMIN_ADDR"] = tt.admin
 		}
 		var stdout, stderr bytes.Buffer
 		code := run(t.Context(), tt.args, getenv, &stdout, &stderr)
@@ -137,18 +137,18 @@ func TestDockerWorker(t *testing.T) {
 	}
 
 	env := map[string]string{
-		"DATABASE_URL":              dbURL,
-		"BENCHWATCH_WORK_DIR":       work,
-		"BENCHWATCH_CACHE_DIR":      cache,
-		"BENCHWATCH_GIT_URL":        "file://" + filepath.Join(cache, "repos") + "/{owner}/{name}",
-		"BENCHWATCH_SANDBOX_CPUSET": "0",
-		"BENCHWATCH_LOG_LEVEL":      "debug",
-		"BENCHWATCH_ADMIN_ADDR":     "127.0.0.1:0",
+		"DATABASE_URL":          dbURL,
+		"PERFGO_WORK_DIR":       work,
+		"PERFGO_CACHE_DIR":      cache,
+		"PERFGO_GIT_URL":        "file://" + filepath.Join(cache, "repos") + "/{owner}/{name}",
+		"PERFGO_SANDBOX_CPUSET": "0",
+		"PERFGO_LOG_LEVEL":      "debug",
+		"PERFGO_ADMIN_ADDR":     "127.0.0.1:0",
 	}
 	if os.Geteuid() == 0 {
 		// Like the image of the worker: the containers run as another
 		// user, who must be able to read the repository.
-		env["BENCHWATCH_SANDBOX_USER"] = "65532:65532"
+		env["PERFGO_SANDBOX_USER"] = "65532:65532"
 		chownAll(t, filepath.Join(cache, "repos"), 65532, 65532)
 	}
 	stderr := &syncBuffer{}
@@ -180,16 +180,16 @@ func TestDockerWorker(t *testing.T) {
 		stop()
 		t.Fatalf("no admin server in the log:\n%s", stderr.String())
 	}
-	env["BENCHWATCH_ADMIN_ADDR"] = m[1]
+	env["PERFGO_ADMIN_ADDR"] = m[1]
 	var probeErr bytes.Buffer
 	if c := run(ctx, []string{"-healthcheck"}, func(k string) string { return env[k] }, io.Discard, &probeErr); c != 0 {
 		t.Errorf("worker -healthcheck = %d: %s", c, probeErr.String())
 	}
 	// The run is done before the pool settles its job: wait for it.
 	wants := []string{
-		`benchwatch_jobs_total{kind="measure",outcome="done"} 1`,
-		`benchwatch_queue_jobs{kind="measure",state="ready"} 0`,
-		`benchwatch_job_duration_seconds_count{kind="measure"} 1`,
+		`perfgo_jobs_total{kind="measure",outcome="done"} 1`,
+		`perfgo_queue_jobs{kind="measure",state="ready"} 0`,
+		`perfgo_job_duration_seconds_count{kind="measure"} 1`,
 		"go_goroutines ",
 	}
 	var missing []string
@@ -206,7 +206,7 @@ func TestDockerWorker(t *testing.T) {
 	}
 	if len(missing) > 0 {
 		for line := range strings.Lines(metrics) {
-			if strings.HasPrefix(line, "benchwatch_jobs") {
+			if strings.HasPrefix(line, "perfgo_jobs") {
 				t.Log(strings.TrimSpace(line))
 			}
 		}

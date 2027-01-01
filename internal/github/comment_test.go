@@ -74,14 +74,14 @@ func newFake(t *testing.T, comments []Comment) (*fakeGitHub, *Client) {
 
 func TestUpsertCommentCreates(t *testing.T) {
 	f, c := newFake(t, []Comment{{ID: 1, Body: "LGTM"}})
-	got, err := c.UpsertComment(t.Context(), "o/r", 7, "## benchwatch")
+	got, err := c.UpsertComment(t.Context(), "o/r", 7, "## perfgo")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got.ID != 999 || got.HTMLURL == "" {
 		t.Errorf("comment = %+v", got)
 	}
-	if f.posted != Marker+"\n## benchwatch" {
+	if f.posted != Marker+"\n## perfgo" {
 		t.Errorf("posted body = %q", f.posted)
 	}
 	want := []string{"GET /repos/o/r/issues/7/comments?per_page=100&page=1", "POST /repos/o/r/issues/7/comments"}
@@ -109,6 +109,17 @@ func TestUpsertCommentUpdatesOnSecondPage(t *testing.T) {
 	}
 	if len(f.requests) != 3 || !strings.HasSuffix(f.requests[1], "page=2") {
 		t.Errorf("requests = %v", f.requests)
+	}
+}
+
+func TestUpsertCommentUpdatesLegacyMarker(t *testing.T) {
+	f, c := newFake(t, []Comment{{ID: 42, Body: "<!-- benchwatch -->\nold report"}})
+	got, err := c.UpsertComment(t.Context(), "o/r", 7, "new report")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.patched != 42 || got.ID != 42 || f.posted != "" {
+		t.Fatalf("patched %d, got %+v, posted %q; want legacy comment updated", f.patched, got, f.posted)
 	}
 }
 

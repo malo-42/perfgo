@@ -1,6 +1,6 @@
 # Publishes each version tag (v1.2.3): the images of the API and the worker
 # on ghcr.io for amd64 and arm64, then a GitHub release with the archives
-# of bw for Linux and macOS and the notes of the version in CHANGELOG.md.
+# of perfgo for Linux and macOS and the notes of the version in CHANGELOG.md.
 # See docs/release.md.
 name: Release
 
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - name: Build the archives of bw
+      - name: Build the archives of perfgo
         run: scripts/dist.sh "$GITHUB_REF_NAME"
       - name: Publish the release
         env:
@@ -79,8 +79,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: >-
           gh release create "$GITHUB_REF_NAME" --verify-tag
-          --title "benchwatch $GITHUB_REF_NAME" --notes-file dist/notes.md
+          --title "perfgo $GITHUB_REF_NAME" --notes-file dist/notes.md
           dist/*.tar.gz dist/checksums.txt
-      # uses: malo-42/benchwatch@v1 gets the latest 1.x version.
+      # uses: malo-42/perfgo@v1 gets the latest 1.x version.
       - name: Move the tag of the major version
         run: scripts/move-major-tag.sh "$GITHUB_REF_NAME"

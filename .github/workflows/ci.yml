@@ -28,13 +28,13 @@ jobs:
       postgres:
         image: mirror.gcr.io/library/postgres:18
         env:
-          POSTGRES_USER: benchwatch
-          POSTGRES_PASSWORD: benchwatch
-          POSTGRES_DB: benchwatch
+          POSTGRES_USER: perfgo
+          POSTGRES_PASSWORD: perfgo
+          POSTGRES_DB: perfgo
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U benchwatch -d benchwatch"
+          --health-cmd "pg_isready -U perfgo -d perfgo"
           --health-interval 2s
           --health-timeout 5s
           --health-retries 15
@@ -54,7 +54,7 @@ jobs:
           version: v2.16.0
       - name: Tests, with the race detector, PostgreSQL and Docker
         env:
-          BENCHWATCH_TEST_DATABASE_URL: postgres://benchwatch:benchwatch@localhost:5432/benchwatch?sslmode=disable
+          PERFGO_TEST_DATABASE_URL: postgres://perfgo:perfgo@localhost:5432/perfgo?sslmode=disable
         run: go test -race -count=1 ./...
 
   vulnerabilities:
@@ -96,10 +96,10 @@ jobs:
           page=$(curl -fsS localhost:8080/)
           grep -q '<main id="app"' <<<"$page"
           api=$(curl -fsS localhost:6060/metrics)
-          grep -q '^benchwatch_http_requests_total' <<<"$api"
+          grep -q '^perfgo_http_requests_total' <<<"$api"
           curl -fsS localhost:6061/readyz
           worker=$(curl -fsS localhost:6061/metrics)
-          grep -q '^benchwatch_queue_jobs' <<<"$worker"
+          grep -q '^perfgo_queue_jobs' <<<"$worker"
           docker compose run --rm --no-deps api -version
       - name: Logs of the services
         if: always()

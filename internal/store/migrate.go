@@ -20,7 +20,7 @@ var (
 	ErrBadMigration = errors.New("store: invalid migrations")
 	// ErrSchemaTooNew is returned by Migrate when the database has a
 	// migration that the binary does not know: a newer version of
-	// benchwatch has migrated it.
+	// perfgo has migrated it.
 	ErrSchemaTooNew = errors.New("store: database schema is newer than this binary")
 )
 

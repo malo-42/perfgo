@@ -45,7 +45,7 @@ export async function repoPage(p: Page, idText: string): Promise<void> {
     section(
       "Benchmarks",
       benches.items.length === 0
-        ? empty("No measurement yet. benchwatch measures the default branch at each push, and the pull requests as they come.")
+        ? empty("No measurement yet. perfgo measures the default branch at each push, and the pull requests as they come.")
         : table(
             ["Benchmark", ["Time", "num"], ["Memory", "num"], ["Allocations", "num"], "Last measured"],
             benches.items.map((b) => benchRow(repo, b)),

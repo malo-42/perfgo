@@ -39,7 +39,7 @@ func TestCreateCheckRun(t *testing.T) {
 	rec, c := newRecorder(t, http.StatusCreated, `{"id": 4, "head_sha": "ce587453ced02b1526dfb4cb910479d431683101", "conclusion": null}`)
 	started := time.Date(2026, 12, 16, 10, 30, 15, 123456789, time.FixedZone("CET", 3600))
 	id, err := c.CreateCheckRun(t.Context(), "acme/parser", CheckRun{
-		Name: "benchwatch", HeadSHA: "ce587453ced02b1526dfb4cb910479d431683101", ExternalID: "12",
+		Name: "perfgo", HeadSHA: "ce587453ced02b1526dfb4cb910479d431683101", ExternalID: "12",
 		Status: CheckInProgress, StartedAt: &started,
 		Output: CheckOutput{Title: "Measuring", Summary: "10 rounds"},
 	})
@@ -50,7 +50,7 @@ func TestCreateCheckRun(t *testing.T) {
 		t.Errorf("request %s %s", rec.method, rec.path)
 	}
 	want := map[string]any{
-		"name": "benchwatch", "head_sha": "ce587453ced02b1526dfb4cb910479d431683101", "external_id": "12",
+		"name": "perfgo", "head_sha": "ce587453ced02b1526dfb4cb910479d431683101", "external_id": "12",
 		"status": "in_progress", "started_at": "2026-12-16T09:30:15Z",
 		"output": map[string]any{"title": "Measuring", "summary": "10 rounds"},
 	}
@@ -63,9 +63,9 @@ func TestUpdateCheckRun(t *testing.T) {
 	rec, c := newRecorder(t, http.StatusOK, `{"id": 4}`)
 	done := time.Date(2026, 12, 16, 9, 40, 0, 0, time.UTC)
 	err := c.UpdateCheckRun(t.Context(), "acme/parser", 4, CheckRun{
-		Name: "benchwatch", HeadSHA: "ce587453ced02b1526dfb4cb910479d431683101",
+		Name: "perfgo", HeadSHA: "ce587453ced02b1526dfb4cb910479d431683101",
 		Conclusion: ConclusionFailure, CompletedAt: &done,
-		Output: CheckOutput{Title: "1 regression", Summary: "## benchwatch"},
+		Output: CheckOutput{Title: "1 regression", Summary: "## perfgo"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -74,15 +74,15 @@ func TestUpdateCheckRun(t *testing.T) {
 		t.Errorf("request %s %s", rec.method, rec.path)
 	}
 	want := map[string]any{
-		"name": "benchwatch", "conclusion": "failure", "completed_at": "2026-12-16T09:40:00Z",
-		"output": map[string]any{"title": "1 regression", "summary": "## benchwatch"},
+		"name": "perfgo", "conclusion": "failure", "completed_at": "2026-12-16T09:40:00Z",
+		"output": map[string]any{"title": "1 regression", "summary": "## perfgo"},
 	}
 	if !jsonEqual(rec.got, want) {
 		t.Errorf("body = %v\nwant   %v", rec.got, want)
 	}
 
 	rec.status = http.StatusUnprocessableEntity
-	if err := c.UpdateCheckRun(t.Context(), "acme/parser", 4, CheckRun{Name: "benchwatch"}); err == nil {
+	if err := c.UpdateCheckRun(t.Context(), "acme/parser", 4, CheckRun{Name: "perfgo"}); err == nil {
 		t.Error("422: no error")
 	}
 }

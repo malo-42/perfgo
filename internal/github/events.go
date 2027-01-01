@@ -2,7 +2,7 @@ package github
 
 import "strings"
 
-// Names of the webhook events that benchwatch uses.
+// Names of the webhook events that perfgo uses.
 const (
 	EventPing                     = "ping"
 	EventPullRequest              = "pull_request"
@@ -11,7 +11,7 @@ const (
 	EventInstallationRepositories = "installation_repositories"
 )
 
-// The payloads below only declare the fields that benchwatch reads: the
+// The payloads below only declare the fields that perfgo reads: the
 // others are ignored when they are decoded.
 
 // Account is a user or an organization.

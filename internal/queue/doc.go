@@ -1,4 +1,4 @@
-// Package queue is the job queue of benchwatch, stored in PostgreSQL.
+// Package queue is the job queue of perfgo, stored in PostgreSQL.
 //
 // Enqueue adds a job, possibly in the transaction that creates what the job
 // works on. A Pool of workers takes the jobs with SELECT ... FOR UPDATE

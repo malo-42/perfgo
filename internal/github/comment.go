@@ -8,9 +8,12 @@ import (
 )
 
 const (
-	// Marker is the first line of every benchwatch comment: invisible once
+	// Marker is the first line of every perfgo comment: invisible once
 	// rendered, it makes the comment easy to find again.
-	Marker = "<!-- benchwatch -->"
+	Marker = "<!-- perfgo -->"
+	// legacyMarker lets an upgrade update the existing report instead of
+	// posting a duplicate. New comments always use Marker.
+	legacyMarker = "<!-- benchwatch -->"
 	// perPage is the page size used to list comments (the API maximum).
 	perPage = 100
 )
@@ -25,9 +28,9 @@ type Comment struct {
 // UpsertComment publishes body, preceded by Marker and a newline, on the
 // pull request pr of the repository repo ("owner/name"). It walks the pages
 // of GET /repos/{repo}/issues/{pr}/comments?per_page=100&page=N (200
-// expected); the first comment whose body starts with Marker is replaced
-// with PATCH /repos/{repo}/issues/comments/{id} (200). Otherwise: POST
-// /repos/{repo}/issues/{pr}/comments (201). Every request sends Accept:
+// expected); the first comment whose body starts with Marker or legacyMarker
+// is replaced with PATCH /repos/{repo}/issues/comments/{id} (200). Otherwise:
+// POST /repos/{repo}/issues/{pr}/comments (201). Every request sends Accept:
 // application/vnd.github+json, X-GitHub-Api-Version and Authorization.
 func (c *Client) UpsertComment(ctx context.Context, repo string, pr int, body string) (Comment, error) {
 	payload := map[string]string{"body": Marker + "\n" + body}
@@ -38,7 +41,7 @@ func (c *Client) UpsertComment(ctx context.Context, repo string, pr int, body st
 			return Comment{}, err
 		}
 		for _, existing := range comments {
-			if strings.HasPrefix(existing.Body, Marker) {
+			if strings.HasPrefix(existing.Body, Marker) || strings.HasPrefix(existing.Body, legacyMarker) {
 				var updated Comment
 				path := fmt.Sprintf("/repos/%s/issues/comments/%d", repo, existing.ID)
 				err := c.do(ctx, http.MethodPatch, path, payload, http.StatusOK, &updated)

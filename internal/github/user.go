@@ -30,7 +30,7 @@ type RepositoryPermissions struct {
 	Pull     bool `json:"pull"`
 }
 
-// Level returns the permission that the roles give in benchwatch:
+// Level returns the permission that the roles give in perfgo:
 // PermissionAdmin for admin, PermissionWrite for maintain or push,
 // PermissionRead for triage or pull, and PermissionNone otherwise.
 func (p RepositoryPermissions) Level() string {

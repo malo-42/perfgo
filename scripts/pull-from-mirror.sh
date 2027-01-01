@@ -9,7 +9,7 @@
 #
 # Usage: scripts/pull-from-mirror.sh [IMAGE...]
 #
-# Without IMAGE, it pulls the images of Docker Hub that benchwatch uses:
+# Without IMAGE, it pulls the images of Docker Hub that perfgo uses:
 # golang at the GO_VERSION of the Dockerfile, which is also the image of the
 # sandbox containers, and the image of the db service of docker-compose.yml.
 set -euo pipefail
@@ -25,7 +25,9 @@ die() {
 if [ $# -eq 0 ]; then
 	go_version=$(sed -n 's/^ARG GO_VERSION=//p' "$root/Dockerfile")
 	db=$(sed -n '/^  db:$/,/^  [a-z]/s/^    image: //p' "$root/docker-compose.yml")
-	[ -n "$go_version" ] && [ -n "$db" ] || die "cannot read the images of the Dockerfile and docker-compose.yml"
+	if [ -z "$go_version" ] || [ -z "$db" ]; then
+		die "cannot read the images of the Dockerfile and docker-compose.yml"
+	fi
 	set -- "golang:$go_version" "$db"
 fi
 for image in "$@"; do

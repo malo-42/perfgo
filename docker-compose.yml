@@ -1,23 +1,21 @@
-# benchwatch with Docker Compose (see docs/deploy.md).
+# perfgo with Docker Compose (see docs/operations.md).
 #
 #   docker compose up -d --wait   PostgreSQL, the API and the worker (make up)
 #   make db                       PostgreSQL alone, for development
 #
-# Settings come from .env, next to this file: copy .env.example. Profiles
-# add services: https puts Caddy in front of the API, with a certificate
-# from Let's Encrypt, and monitoring adds Prometheus. Turn them on with
+# Profiles add Caddy (https) and Prometheus (monitoring). Enable them with
 # COMPOSE_PROFILES in .env, or with --profile.
-name: benchwatch
+name: perfgo
 
-# The settings shared by the API and the worker. An empty variable takes
-# the default of benchwatch.
+# Storage names intentionally keep their legacy values so upgrades reuse the
+# existing database and volumes. Application settings use PERFGO_*.
 x-env: &env
-  DATABASE_URL: postgres://benchwatch:${POSTGRES_PASSWORD:-benchwatch}@db:5432/benchwatch?sslmode=disable
-  BENCHWATCH_LOG_LEVEL: ${BENCHWATCH_LOG_LEVEL:-}
-  BENCHWATCH_PUBLIC_URL: ${BENCHWATCH_PUBLIC_URL:-http://localhost:8080}
-  BENCHWATCH_GITHUB_CLIENT_ID: ${BENCHWATCH_GITHUB_CLIENT_ID:-}
-  BENCHWATCH_GITHUB_API_URL: ${BENCHWATCH_GITHUB_API_URL:-}
-  BENCHWATCH_GITHUB_URL: ${BENCHWATCH_GITHUB_URL:-}
+  DATABASE_URL: ${DATABASE_URL:-postgres://benchwatch:benchwatch@db:5432/benchwatch?sslmode=disable}
+  PERFGO_LOG_LEVEL: ${PERFGO_LOG_LEVEL:-${BENCHWATCH_LOG_LEVEL:-}}
+  PERFGO_PUBLIC_URL: ${PERFGO_PUBLIC_URL:-${BENCHWATCH_PUBLIC_URL:-http://localhost:8080}}
+  PERFGO_GITHUB_CLIENT_ID: ${PERFGO_GITHUB_CLIENT_ID:-${BENCHWATCH_GITHUB_CLIENT_ID:-}}
+  PERFGO_GITHUB_API_URL: ${PERFGO_GITHUB_API_URL:-${BENCHWATCH_GITHUB_API_URL:-}}
+  PERFGO_GITHUB_URL: ${PERFGO_GITHUB_URL:-${BENCHWATCH_GITHUB_URL:-}}
 
 services:
   db:
@@ -44,11 +42,11 @@ services:
       target: api
     environment:
       <<: *env
-      BENCHWATCH_GITHUB_CLIENT_SECRET: ${BENCHWATCH_GITHUB_CLIENT_SECRET:-}
-      BENCHWATCH_GITHUB_WEBHOOK_SECRET: ${BENCHWATCH_GITHUB_WEBHOOK_SECRET:-}
-      BENCHWATCH_TRUST_PROXY: ${BENCHWATCH_TRUST_PROXY:-}
+      PERFGO_GITHUB_CLIENT_SECRET: ${PERFGO_GITHUB_CLIENT_SECRET:-${BENCHWATCH_GITHUB_CLIENT_SECRET:-}}
+      PERFGO_GITHUB_WEBHOOK_SECRET: ${PERFGO_GITHUB_WEBHOOK_SECRET:-${BENCHWATCH_GITHUB_WEBHOOK_SECRET:-}}
+      PERFGO_TRUST_PROXY: ${PERFGO_TRUST_PROXY:-${BENCHWATCH_TRUST_PROXY:-}}
     ports:
-      - "${BENCHWATCH_LISTEN:-127.0.0.1:8080}:8080"
+      - "${PERFGO_LISTEN:-${BENCHWATCH_LISTEN:-127.0.0.1:8080}}:8080"
       - "127.0.0.1:6060:6060" # metrics, profiles, health checks
     depends_on:
       db:
@@ -60,7 +58,7 @@ services:
       retries: 3
       start_period: 1m
       start_interval: 2s
-    # Longer than BENCHWATCH_SHUTDOWN_GRACE: the requests can finish.
+    # Longer than PERFGO_SHUTDOWN_GRACE: the requests can finish.
     stop_grace_period: 40s
     restart: unless-stopped
 
@@ -70,20 +68,19 @@ services:
       target: worker
     environment:
       <<: *env
-      BENCHWATCH_GITHUB_PRIVATE_KEY: ${BENCHWATCH_GITHUB_PRIVATE_KEY:-}
-      BENCHWATCH_GIT_URL: ${BENCHWATCH_GIT_URL:-}
-      BENCHWATCH_WORKERS: ${BENCHWATCH_WORKERS:-}
-      BENCHWATCH_SANDBOX_CPUSET: ${BENCHWATCH_SANDBOX_CPUSET:-}
-      BENCHWATCH_SANDBOX_MEMORY_MB: ${BENCHWATCH_SANDBOX_MEMORY_MB:-}
-      BENCHWATCH_JOB_TIMEOUT: ${BENCHWATCH_JOB_TIMEOUT:-}
-      BENCHWATCH_WORK_DIR: ${BENCHWATCH_DATA_DIR:-/var/lib/benchwatch}/work
-      BENCHWATCH_CACHE_DIR: ${BENCHWATCH_DATA_DIR:-/var/lib/benchwatch}/cache
+      PERFGO_GITHUB_PRIVATE_KEY: ${PERFGO_GITHUB_PRIVATE_KEY:-${BENCHWATCH_GITHUB_PRIVATE_KEY:-}}
+      PERFGO_GIT_URL: ${PERFGO_GIT_URL:-${BENCHWATCH_GIT_URL:-}}
+      PERFGO_WORKERS: ${PERFGO_WORKERS:-${BENCHWATCH_WORKERS:-}}
+      PERFGO_SANDBOX_CPUSET: ${PERFGO_SANDBOX_CPUSET:-${BENCHWATCH_SANDBOX_CPUSET:-}}
+      PERFGO_SANDBOX_MEMORY_MB: ${PERFGO_SANDBOX_MEMORY_MB:-${BENCHWATCH_SANDBOX_MEMORY_MB:-}}
+      PERFGO_JOB_TIMEOUT: ${PERFGO_JOB_TIMEOUT:-${BENCHWATCH_JOB_TIMEOUT:-}}
+      PERFGO_WORK_DIR: ${PERFGO_DATA_DIR:-${BENCHWATCH_DATA_DIR:-/var/lib/perfgo}}/work
+      PERFGO_CACHE_DIR: ${PERFGO_DATA_DIR:-${BENCHWATCH_DATA_DIR:-/var/lib/perfgo}}/cache
     volumes:
-      # The worker creates the containers of the measurements with the
-      # Docker of the host, which mounts their directories from the host:
-      # the data directory has the same path on both sides.
+      # The host Docker resolves these bind mounts: paths must be identical
+      # in the worker and on the host.
       - /var/run/docker.sock:/var/run/docker.sock
-      - ${BENCHWATCH_DATA_DIR:-/var/lib/benchwatch}:${BENCHWATCH_DATA_DIR:-/var/lib/benchwatch}
+      - ${PERFGO_DATA_DIR:-${BENCHWATCH_DATA_DIR:-/var/lib/perfgo}}:${PERFGO_DATA_DIR:-${BENCHWATCH_DATA_DIR:-/var/lib/perfgo}}
     ports:
       - "127.0.0.1:6061:6061" # metrics, profiles, health checks
     depends_on:
@@ -94,11 +91,9 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      # The first start pulls the image of the measurements.
       start_period: 10m
       start_interval: 5s
-    # Longer than BENCHWATCH_SHUTDOWN_GRACE: a job can finish, or is given
-    # back to the queue.
+    # Longer than PERFGO_SHUTDOWN_GRACE: a job can finish or be requeued.
     stop_grace_period: 40s
     restart: unless-stopped
 
@@ -106,7 +101,7 @@ services:
     profiles: [https]
     image: caddy:2.11
     environment:
-      BENCHWATCH_DOMAIN: ${BENCHWATCH_DOMAIN:-localhost}
+      PERFGO_DOMAIN: ${PERFGO_DOMAIN:-${BENCHWATCH_DOMAIN:-localhost}}
     ports:
       - "80:80"
       - "443:443"
@@ -135,6 +130,10 @@ services:
 
 volumes:
   db:
+    name: ${PERFGO_DB_VOLUME:-benchwatch_db}
   caddy-data:
+    name: ${PERFGO_CADDY_DATA_VOLUME:-benchwatch_caddy-data}
   caddy-config:
+    name: ${PERFGO_CADDY_CONFIG_VOLUME:-benchwatch_caddy-config}
   prometheus:
+    name: ${PERFGO_PROMETHEUS_VOLUME:-benchwatch_prometheus}

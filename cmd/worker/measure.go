@@ -14,11 +14,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/bench"
-	"github.com/malo-42/benchwatch/internal/explain"
-	"github.com/malo-42/benchwatch/internal/queue"
-	"github.com/malo-42/benchwatch/internal/sandbox"
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/bench"
+	"github.com/malo-42/perfgo/internal/explain"
+	"github.com/malo-42/perfgo/internal/queue"
+	"github.com/malo-42/perfgo/internal/sandbox"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 // Sandbox runs commands in isolation. *sandbox.Docker is one: each Exec

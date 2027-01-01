@@ -1,6 +1,5 @@
-# The name on the GitHub Marketplace, unique there: benchwatch is taken by
-# a GitHub organization. Workflows use malo-42/benchwatch@v1 whatever it is.
-name: Go benchmark regression check (benchwatch)
+# Composite action for comparing Go benchmarks and publishing the report.
+name: Go benchmark regression check (perfgo)
 description: Compare the Go benchmarks of a pull request with its base, explain the regressions and publish the report as a comment.
 branding:
   icon: activity
@@ -11,7 +10,7 @@ inputs:
     description: Number of alternating rounds, passed to -count (between 4 and 20).
     default: "10"
   args:
-    description: Extra options of bw compare, split on spaces without quotes, for example "-bench Parse -pkg ./internal/...".
+    description: Extra options of perfgo compare, split on spaces without quotes, for example "-bench Parse -pkg ./internal/...".
     default: ""
   token:
     description: Token used to publish the comment. It needs the pull-requests write permission.
@@ -20,14 +19,14 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Install bw
+    - name: Install perfgo
       shell: bash
       env:
         # setup-go sets GOTOOLCHAIN=local: let go fetch the toolchain that
-        # bw needs if the repository uses an older Go.
+        # perfgo needs if the repository uses an older Go.
         GOTOOLCHAIN: auto
       run: |
-        cd "$GITHUB_ACTION_PATH" && go install ./cmd/bw
+        cd "$GITHUB_ACTION_PATH" && go install ./cmd/perfgo
         gobin="$(go env GOBIN)"
         echo "${gobin:-$(go env GOPATH)/bin}" >> "$GITHUB_PATH"
 
@@ -42,19 +41,19 @@ runs:
       run: |
         set +e
         if [ -z "$BASE_SHA" ] || [ -z "$HEAD_SHA" ]; then
-          echo "::error::benchwatch runs on pull_request events only"
+          echo "::error::perfgo runs on pull_request events only"
           exit 2
         fi
         read -r -a extra <<< "$ARGS"
-        report="$RUNNER_TEMP/bw.md"
-        bw compare -count "$COUNT" -markdown "${extra[@]}" "$BASE_SHA...$HEAD_SHA" > "$report"
+        report="$RUNNER_TEMP/perfgo.md"
+        perfgo compare -count "$COUNT" -markdown "${extra[@]}" "$BASE_SHA...$HEAD_SHA" > "$report"
         code=$?
         if [ "$code" -ge 2 ]; then
-          echo "::error::bw compare failed with exit code $code"
+          echo "::error::perfgo compare failed with exit code $code"
           exit "$code"
         fi
         cat "$report" >> "$GITHUB_STEP_SUMMARY"
-        if ! bw comment -file "$report"; then
+        if ! perfgo comment -file "$report"; then
           echo "::warning::comment not published (a pull request from a fork has a read-only token)"
         fi
         exit "$code"

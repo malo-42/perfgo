@@ -1,4 +1,4 @@
-// The typed client of the benchwatch API. The types come from
+// The typed client of the perfgo API. The types come from
 // src/schema.d.ts, generated from the OpenAPI document of the API by
 // `npm run gen`: a renamed field breaks the build, not the page.
 

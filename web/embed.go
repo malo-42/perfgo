@@ -1,5 +1,5 @@
-// Package web holds the dashboard of benchwatch: a TypeScript application
-// built by Vite from the sources of this folder (see docs/dashboard.md).
+// Package web holds the dashboard of perfgo: a TypeScript application
+// built by Vite from the sources of this folder (see docs/development.md).
 //
 // The build, dist/, is committed with the sources, so that go build and
 // go install need Go only; make web-check verifies that it is up to date.

@@ -3,7 +3,7 @@
 # ignores stays out.
 /bin/
 /dist/
-/bw
+/perfgo
 *.test
 *.out
 *.prof

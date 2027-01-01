@@ -25,7 +25,7 @@ var (
 	// secret of the webhook.
 	ErrSignature = errors.New("github: invalid webhook signature")
 	// ErrUnhandledEvent is returned by ParseWebhook for an event that
-	// benchwatch does not use.
+	// perfgo does not use.
 	ErrUnhandledEvent = errors.New("github: unhandled webhook event")
 )
 

@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/malo-42/benchwatch/internal/bench"
+	"github.com/malo-42/perfgo/internal/bench"
 )
 
 // WorkingTree is the spec of the current files of the repository,
@@ -40,7 +40,7 @@ type Version struct {
 	Dir    string `json:"-"`               // the extracted directory, never written in JSON
 }
 
-// ParseArgs turns the arguments of "bw compare" into two specs:
+// ParseArgs turns the arguments of "perfgo compare" into two specs:
 //
 //	pr:N          pr:N and pr:N (checked later by ExpandPR)
 //	(none)        HEAD and .
@@ -96,8 +96,8 @@ func ParseArgs(args []string) (base, head string, err error) {
 // ExpandPR returns base and head unchanged if base does not start with
 // "pr:". Otherwise, with N the integer that follows (strconv.Atoi, written
 // back without leading zeros), it runs in repo "git fetch --no-tags origin
-// +refs/pull/N/head:refs/bw/pr/N" and returns
-// ("origin/HEAD...refs/bw/pr/N", "refs/bw/pr/N"): the default branch and
+// +refs/pull/N/head:refs/perfgo/pr/N" and returns
+// ("origin/HEAD...refs/perfgo/pr/N", "refs/perfgo/pr/N"): the default branch and
 // the pull request from their merge base, like the "Files changed" tab.
 func ExpandPR(ctx context.Context, repo, base, head string) (string, string, error) {
 	rest, ok := strings.CutPrefix(base, PRPrefix)
@@ -114,7 +114,7 @@ func ExpandPR(ctx context.Context, repo, base, head string) (string, string, err
 		}
 		return "", "", errors.New("workspace: origin/HEAD is not set, run: git remote set-head origin --auto")
 	}
-	ref := "refs/bw/pr/" + strconv.Itoa(n)
+	ref := "refs/perfgo/pr/" + strconv.Itoa(n)
 	if _, err := git(ctx, repo, "fetch", "--no-tags", "origin", fmt.Sprintf("+refs/pull/%d/head:%s", n, ref)); err != nil {
 		return "", "", err
 	}

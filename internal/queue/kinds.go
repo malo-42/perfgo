@@ -3,7 +3,7 @@ package queue
 import (
 	"context"
 
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 // Kinds of jobs. The API and the worker enqueue them, the worker runs them.
@@ -20,7 +20,13 @@ const (
 
 // ApprovalLabel is the label with which a maintainer approves the
 // measurement of a pull request from a fork, one commit at a time.
-const ApprovalLabel = "benchwatch:run"
+const ApprovalLabel = "perfgo:run"
+
+// IsApprovalLabel reports whether label approves a waiting run. The legacy
+// name remains accepted so existing pull requests keep working after upgrades.
+func IsApprovalLabel(label string) bool {
+	return label == ApprovalLabel || label == "benchwatch:run"
+}
 
 // MeasurePayload is the payload of a measure job.
 type MeasurePayload struct {

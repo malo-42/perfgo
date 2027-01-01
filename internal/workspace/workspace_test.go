@@ -17,10 +17,10 @@ func gitEnv(t *testing.T) {
 		t.Skip("git not found in PATH")
 	}
 	for k, v := range map[string]string{
-		"GIT_AUTHOR_NAME":     "bw test",
-		"GIT_AUTHOR_EMAIL":    "bw@example.com",
-		"GIT_COMMITTER_NAME":  "bw test",
-		"GIT_COMMITTER_EMAIL": "bw@example.com",
+		"GIT_AUTHOR_NAME":     "perfgo test",
+		"GIT_AUTHOR_EMAIL":    "perfgo@example.com",
+		"GIT_COMMITTER_NAME":  "perfgo test",
+		"GIT_COMMITTER_EMAIL": "perfgo@example.com",
 		"GIT_CONFIG_GLOBAL":   os.DevNull,
 		"GIT_CONFIG_NOSYSTEM": "1",
 	} {
@@ -296,11 +296,11 @@ func TestExpandPR(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if base != "origin/HEAD...refs/bw/pr/7" || head != "refs/bw/pr/7" {
+	if base != "origin/HEAD...refs/perfgo/pr/7" || head != "refs/perfgo/pr/7" {
 		t.Errorf("ExpandPR = %q, %q", base, head)
 	}
-	if got, want := run(t, clone, "rev-parse", "refs/bw/pr/7"), run(t, origin, "rev-parse", "br"); got != want {
-		t.Errorf("refs/bw/pr/7 = %s, want %s", got, want)
+	if got, want := run(t, clone, "rev-parse", "refs/perfgo/pr/7"), run(t, origin, "rev-parse", "br"); got != want {
+		t.Errorf("refs/perfgo/pr/7 = %s, want %s", got, want)
 	}
 	if got, err := Resolve(t.Context(), clone, base); err != nil || got != run(t, origin, "rev-parse", "main") {
 		t.Errorf("Resolve(%q) = %s, %v; want the merge base", base, got, err)

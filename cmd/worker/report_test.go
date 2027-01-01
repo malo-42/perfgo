@@ -7,8 +7,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/malo-42/perfgo/internal/github"
-	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/github"
+	"github.com/malo-42/perfgo/v2/internal/store"
 )
 
 func float(v float64) *float64 { return &v }

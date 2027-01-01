@@ -1,4 +1,4 @@
-module github.com/malo-42/perfgo
+module github.com/malo-42/perfgo/v2
 
 go 1.27.4
 

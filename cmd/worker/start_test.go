@@ -8,8 +8,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/malo-42/perfgo/internal/sandbox"
-	"github.com/malo-42/perfgo/internal/sandbox/sandboxtest"
+	"github.com/malo-42/perfgo/v2/internal/sandbox"
+	"github.com/malo-42/perfgo/v2/internal/sandbox/sandboxtest"
 )
 
 func TestGiveTo(t *testing.T) {

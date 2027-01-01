@@ -14,10 +14,10 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/malo-42/perfgo/internal/bench"
-	"github.com/malo-42/perfgo/internal/explain"
-	"github.com/malo-42/perfgo/internal/stats"
-	"github.com/malo-42/perfgo/internal/workspace"
+	"github.com/malo-42/perfgo/v2/internal/bench"
+	"github.com/malo-42/perfgo/v2/internal/explain"
+	"github.com/malo-42/perfgo/v2/internal/stats"
+	"github.com/malo-42/perfgo/v2/internal/workspace"
 )
 
 // compareConfig holds the options of "perfgo compare".

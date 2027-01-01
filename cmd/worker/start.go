@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/malo-42/perfgo/internal/sandbox"
+	"github.com/malo-42/perfgo/v2/internal/sandbox"
 )
 
 // startSandbox checks the sandbox settings and Docker, removes the

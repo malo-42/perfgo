@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"github.com/malo-42/perfgo/internal/workspace"
+	"github.com/malo-42/perfgo/v2/internal/workspace"
 )
 
 // versions are the two versions of the code prepared by prepareVersions.

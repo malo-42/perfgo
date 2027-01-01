@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malo-42/perfgo/internal/explain"
+	"github.com/malo-42/perfgo/v2/internal/explain"
 )
 
 func TestCompilerEndToEnd(t *testing.T) {

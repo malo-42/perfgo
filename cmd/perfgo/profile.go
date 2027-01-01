@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"text/tabwriter"
 
-	"github.com/malo-42/perfgo/internal/bench"
-	"github.com/malo-42/perfgo/internal/explain"
-	"github.com/malo-42/perfgo/internal/workspace"
+	"github.com/malo-42/perfgo/v2/internal/bench"
+	"github.com/malo-42/perfgo/v2/internal/explain"
+	"github.com/malo-42/perfgo/v2/internal/workspace"
 )
 
 // profileMin is the smallest change of share shown by perfgo profile (1 point).

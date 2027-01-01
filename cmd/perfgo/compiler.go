@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"text/tabwriter"
 
-	"github.com/malo-42/perfgo/internal/explain"
-	"github.com/malo-42/perfgo/internal/workspace"
+	"github.com/malo-42/perfgo/v2/internal/explain"
+	"github.com/malo-42/perfgo/v2/internal/workspace"
 )
 
 // compilerReport is the result of "perfgo compiler", as written by -json.

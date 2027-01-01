@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malo-42/perfgo/internal/httpapi"
-	"github.com/malo-42/perfgo/internal/store"
-	"github.com/malo-42/perfgo/internal/store/storetest"
+	"github.com/malo-42/perfgo/v2/internal/httpapi"
+	"github.com/malo-42/perfgo/v2/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/store/storetest"
 )
 
 // syncBuffer is a bytes.Buffer safe for the logger and the test.

@@ -7,7 +7,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/malo-42/perfgo/internal/stats"
+	"github.com/malo-42/perfgo/v2/internal/stats"
 )
 
 // The verdicts of a report row.

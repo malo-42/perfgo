@@ -4,6 +4,8 @@ Notable changes, following [Keep a Changelog](https://keepachangelog.com/en/1.1.
 
 ## [Unreleased]
 
+## [2.0.1] - 2027-01-01
+
 ### Changed
 
 - Renamed the project, Go module, CLI, archives, container images and dashboard to `perfgo`.
@@ -70,7 +72,8 @@ Notable changes, following [Keep a Changelog](https://keepachangelog.com/en/1.1.
 - Git worktrees, timeouts, process-group cleanup and meaningful exit codes.
 - Median, exact confidence intervals and exact Mann–Whitney U test.
 
-[Unreleased]: https://github.com/malo-42/perfgo/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/malo-42/perfgo/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/malo-42/perfgo/compare/v1.0.2...v2.0.1
 [1.0.2]: https://github.com/malo-42/perfgo/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/malo-42/perfgo/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/malo-42/perfgo/compare/v0.2.0...v1.0.0

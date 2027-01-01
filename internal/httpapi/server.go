@@ -10,8 +10,8 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/malo-42/perfgo/internal/github"
-	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/github"
+	"github.com/malo-42/perfgo/v2/internal/store"
 )
 
 // Config holds the settings of the API that do not come from its

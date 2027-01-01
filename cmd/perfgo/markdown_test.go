@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/malo-42/perfgo/internal/bench"
-	"github.com/malo-42/perfgo/internal/explain"
-	"github.com/malo-42/perfgo/internal/workspace"
+	"github.com/malo-42/perfgo/v2/internal/bench"
+	"github.com/malo-42/perfgo/v2/internal/explain"
+	"github.com/malo-42/perfgo/v2/internal/workspace"
 )
 
 // sampleReport is a report with one regression explained by two causes.

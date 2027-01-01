@@ -14,7 +14,7 @@ import (
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/client"
 
-	"github.com/malo-42/perfgo/internal/sandbox/sandboxtest"
+	"github.com/malo-42/perfgo/v2/internal/sandbox/sandboxtest"
 )
 
 // newDocker returns a Docker for spec whose image is ready, and makes the

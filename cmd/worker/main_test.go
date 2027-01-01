@@ -16,12 +16,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malo-42/perfgo/internal/bench"
-	"github.com/malo-42/perfgo/internal/queue"
-	"github.com/malo-42/perfgo/internal/sandbox"
-	"github.com/malo-42/perfgo/internal/sandbox/sandboxtest"
-	"github.com/malo-42/perfgo/internal/store"
-	"github.com/malo-42/perfgo/internal/store/storetest"
+	"github.com/malo-42/perfgo/v2/internal/bench"
+	"github.com/malo-42/perfgo/v2/internal/queue"
+	"github.com/malo-42/perfgo/v2/internal/sandbox"
+	"github.com/malo-42/perfgo/v2/internal/sandbox/sandboxtest"
+	"github.com/malo-42/perfgo/v2/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/store/storetest"
 )
 
 // syncBuffer is a bytes.Buffer safe for the logger and the test.

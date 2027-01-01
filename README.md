@@ -11,7 +11,7 @@ It is available as a standalone CLI, a GitHub Action, and a self-hosted GitHub A
 Install with Go (see `go.mod` for the required version) and Git:
 
 ```sh
-go install github.com/malo-42/perfgo/cmd/perfgo@latest
+go install github.com/malo-42/perfgo/v2/cmd/perfgo@latest
 perfgo version
 ```
 
@@ -44,7 +44,7 @@ jobs:
         with: {fetch-depth: 0}
       - uses: actions/setup-go@v7
         with: {go-version-file: go.mod}
-      - uses: malo-42/perfgo@v1
+      - uses: malo-42/perfgo@v2
 ```
 
 The action updates one pull-request comment and writes the report to the job summary. Pin a major tag, an exact tag or a full commit SHA. See [GitHub integration](docs/github.md).

@@ -17,21 +17,21 @@ linters:
           files:
             - "**/cmd/perfgo/**"
           deny:
-            - pkg: github.com/malo-42/perfgo/internal/store
+            - pkg: github.com/malo-42/perfgo/v2/internal/store
               desc: perfgo runs without a server or Docker
-            - pkg: github.com/malo-42/perfgo/internal/queue
+            - pkg: github.com/malo-42/perfgo/v2/internal/queue
               desc: perfgo runs without a server or Docker
-            - pkg: github.com/malo-42/perfgo/internal/httpapi
+            - pkg: github.com/malo-42/perfgo/v2/internal/httpapi
               desc: perfgo runs without a server or Docker
-            - pkg: github.com/malo-42/perfgo/internal/sandbox
+            - pkg: github.com/malo-42/perfgo/v2/internal/sandbox
               desc: perfgo runs without a server or Docker
-            - pkg: github.com/malo-42/perfgo/internal/config
+            - pkg: github.com/malo-42/perfgo/v2/internal/config
               desc: perfgo runs without a server or Docker
         stats-pure:
           files:
             - "**/internal/stats/**"
           deny:
-            - pkg: github.com/malo-42/perfgo
+            - pkg: github.com/malo-42/perfgo/v2
               desc: stats only depends on the standard library
         core:
           files:
@@ -39,17 +39,17 @@ linters:
             - "**/internal/stats/**"
             - "**/internal/explain/**"
           deny:
-            - pkg: github.com/malo-42/perfgo/internal/store
+            - pkg: github.com/malo-42/perfgo/v2/internal/store
               desc: the core does not depend on infrastructure
-            - pkg: github.com/malo-42/perfgo/internal/queue
+            - pkg: github.com/malo-42/perfgo/v2/internal/queue
               desc: the core does not depend on infrastructure
-            - pkg: github.com/malo-42/perfgo/internal/httpapi
+            - pkg: github.com/malo-42/perfgo/v2/internal/httpapi
               desc: the core does not depend on infrastructure
-            - pkg: github.com/malo-42/perfgo/internal/github
+            - pkg: github.com/malo-42/perfgo/v2/internal/github
               desc: the core does not depend on infrastructure
-            - pkg: github.com/malo-42/perfgo/internal/sandbox
+            - pkg: github.com/malo-42/perfgo/v2/internal/sandbox
               desc: the core does not depend on infrastructure
-            - pkg: github.com/malo-42/perfgo/internal/config
+            - pkg: github.com/malo-42/perfgo/v2/internal/config
               desc: the core does not depend on infrastructure
 
 formatters:

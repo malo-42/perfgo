@@ -3,7 +3,7 @@ package queue
 import (
 	"context"
 
-	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/store"
 )
 
 // Kinds of jobs. The API and the worker enqueue them, the worker runs them.

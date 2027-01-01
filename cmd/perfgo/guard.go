@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/malo-42/perfgo/internal/bench"
-	"github.com/malo-42/perfgo/internal/explain"
+	"github.com/malo-42/perfgo/v2/internal/bench"
+	"github.com/malo-42/perfgo/v2/internal/explain"
 )
 
 // guards is what checkGuards found before anything is compiled.

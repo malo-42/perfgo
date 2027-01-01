@@ -7,7 +7,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/store"
 )
 
 // Outcomes of a job: the outcome label of perfgo_jobs_total.

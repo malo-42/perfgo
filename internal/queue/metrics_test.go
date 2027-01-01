@@ -10,8 +10,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 
-	"github.com/malo-42/perfgo/internal/store"
-	"github.com/malo-42/perfgo/internal/store/storetest"
+	"github.com/malo-42/perfgo/v2/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/store/storetest"
 )
 
 func TestCollector(t *testing.T) {

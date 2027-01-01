@@ -7,10 +7,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/malo-42/perfgo/internal/bench"
-	"github.com/malo-42/perfgo/internal/github"
-	"github.com/malo-42/perfgo/internal/queue"
-	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/bench"
+	"github.com/malo-42/perfgo/v2/internal/github"
+	"github.com/malo-42/perfgo/v2/internal/queue"
+	"github.com/malo-42/perfgo/v2/internal/store"
 )
 
 // checkName is the name of the check runs of perfgo on GitHub.

@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/malo-42/perfgo/internal/github"
+	"github.com/malo-42/perfgo/v2/internal/github"
 )
 
 // minSecretLen is the shortest webhook secret accepted.

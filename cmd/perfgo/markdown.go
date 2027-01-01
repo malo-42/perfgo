@@ -4,7 +4,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/malo-42/perfgo/internal/bench"
+	"github.com/malo-42/perfgo/v2/internal/bench"
 )
 
 // Texts of the Markdown report.

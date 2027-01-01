@@ -14,9 +14,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/malo-42/perfgo/internal/queue"
-	"github.com/malo-42/perfgo/internal/store"
-	"github.com/malo-42/perfgo/internal/store/storetest"
+	"github.com/malo-42/perfgo/v2/internal/queue"
+	"github.com/malo-42/perfgo/v2/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/store/storetest"
 )
 
 // fixture is a database with two users, four repositories, a history of

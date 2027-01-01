@@ -18,7 +18,7 @@ jobs:
         with: {fetch-depth: 0}
       - uses: actions/setup-go@v7
         with: {go-version-file: go.mod}
-      - uses: malo-42/perfgo@v1
+      - uses: malo-42/perfgo@v2
         with:
           count: "12"
           args: -bench Parse -pkg ./internal/...

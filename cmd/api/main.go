@@ -33,12 +33,12 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/malo-42/perfgo/internal/admin"
-	"github.com/malo-42/perfgo/internal/config"
-	"github.com/malo-42/perfgo/internal/github"
-	"github.com/malo-42/perfgo/internal/httpapi"
-	"github.com/malo-42/perfgo/internal/store"
-	"github.com/malo-42/perfgo/web"
+	"github.com/malo-42/perfgo/v2/internal/admin"
+	"github.com/malo-42/perfgo/v2/internal/config"
+	"github.com/malo-42/perfgo/v2/internal/github"
+	"github.com/malo-42/perfgo/v2/internal/httpapi"
+	"github.com/malo-42/perfgo/v2/internal/store"
+	"github.com/malo-42/perfgo/v2/web"
 )
 
 // githubTimeout bounds each call to GitHub during a sign-in.

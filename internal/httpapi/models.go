@@ -4,8 +4,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/malo-42/perfgo/internal/stats"
-	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/stats"
+	"github.com/malo-42/perfgo/v2/internal/store"
 )
 
 // The JSON types of the API. They are separate from the rows of the store:

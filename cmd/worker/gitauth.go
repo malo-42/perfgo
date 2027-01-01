@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/malo-42/perfgo/internal/github"
-	"github.com/malo-42/perfgo/internal/queue"
-	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/github"
+	"github.com/malo-42/perfgo/v2/internal/queue"
+	"github.com/malo-42/perfgo/v2/internal/store"
 )
 
 // appGitEnv returns a Measurer.GitEnv that lets git fetch a repository

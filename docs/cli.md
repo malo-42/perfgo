@@ -5,7 +5,7 @@
 Install Go (the version in `go.mod` or newer) and Git, then:
 
 ```sh
-go install github.com/malo-42/perfgo/cmd/perfgo@latest
+go install github.com/malo-42/perfgo/v2/cmd/perfgo@latest
 perfgo version
 ```
 

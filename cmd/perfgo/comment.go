@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/malo-42/perfgo/internal/github"
+	"github.com/malo-42/perfgo/v2/internal/github"
 )
 
 // commentTimeout bounds all the API calls of perfgo comment.

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/store"
 )
 
 func TestDecodeJSON(t *testing.T) {

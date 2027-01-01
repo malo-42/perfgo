@@ -4,8 +4,8 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/malo-42/perfgo/internal/bench"
-	"github.com/malo-42/perfgo/internal/explain"
+	"github.com/malo-42/perfgo/v2/internal/bench"
+	"github.com/malo-42/perfgo/v2/internal/explain"
 )
 
 // explainRegressions finds the probable causes of each regression row with

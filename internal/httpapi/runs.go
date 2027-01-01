@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malo-42/perfgo/internal/queue"
-	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/v2/internal/queue"
+	"github.com/malo-42/perfgo/v2/internal/store"
 )
 
 // runCursor is the sort key of the list of runs.

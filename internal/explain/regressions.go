@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/malo-42/perfgo/internal/bench"
+	"github.com/malo-42/perfgo/v2/internal/bench"
 )
 
 // Runner runs the commands of an explanation (go build, test binaries)

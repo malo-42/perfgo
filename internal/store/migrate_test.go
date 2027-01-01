@@ -9,7 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/malo-42/perfgo/migrations"
+	"github.com/malo-42/perfgo/v2/migrations"
 )
 
 func TestReadMigrations(t *testing.T) {

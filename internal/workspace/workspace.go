@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/malo-42/perfgo/internal/bench"
+	"github.com/malo-42/perfgo/v2/internal/bench"
 )
 
 // WorkingTree is the spec of the current files of the repository,

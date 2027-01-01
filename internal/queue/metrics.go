@@ -7,10 +7,10 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
-// Outcomes of a job: the outcome label of benchwatch_jobs_total.
+// Outcomes of a job: the outcome label of perfgo_jobs_total.
 const (
 	OutcomeDone     = "done"     // completed
 	OutcomeRetried  = "retried"  // failed, will be tried again
@@ -20,7 +20,7 @@ const (
 )
 
 // States of the jobs that are not finished: the state label of
-// benchwatch_queue_jobs.
+// perfgo_queue_jobs.
 var states = []string{"ready", "delayed", "running"}
 
 // statsTimeout bounds the query of the queue at each scrape.
@@ -30,26 +30,26 @@ const statsTimeout = 2 * time.Second
 // process run. Create them once with NewMetrics and give them to every
 // Pool of the process. A nil *Metrics records nothing.
 type Metrics struct {
-	jobs     *prometheus.CounterVec   // benchwatch_jobs_total{kind, outcome}
-	duration *prometheus.HistogramVec // benchwatch_job_duration_seconds{kind}
-	running  *prometheus.GaugeVec     // benchwatch_jobs_running{kind}
+	jobs     *prometheus.CounterVec   // perfgo_jobs_total{kind, outcome}
+	duration *prometheus.HistogramVec // perfgo_job_duration_seconds{kind}
+	running  *prometheus.GaugeVec     // perfgo_jobs_running{kind}
 }
 
 // NewMetrics creates the metrics of the jobs and registers them in reg.
 func NewMetrics(reg prometheus.Registerer) *Metrics {
 	m := &Metrics{
 		jobs: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "benchwatch_jobs_total",
+			Name: "perfgo_jobs_total",
 			Help: "Jobs run by this process, by kind and outcome (done, retried, failed, released, lost).",
 		}, []string{"kind", "outcome"}),
 		duration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-			Name: "benchwatch_job_duration_seconds",
+			Name: "perfgo_job_duration_seconds",
 			Help: "Time taken by a job, by kind, whatever its outcome.",
 			// From a call to GitHub to a long measurement.
 			Buckets: prometheus.ExponentialBucketsRange(0.1, 3600, 12),
 		}, []string{"kind"}),
 		running: prometheus.NewGaugeVec(prometheus.GaugeOpts{
-			Name: "benchwatch_jobs_running",
+			Name: "perfgo_jobs_running",
 			Help: "Jobs running in this process, by kind.",
 		}, []string{"kind"}),
 	}
@@ -75,8 +75,8 @@ func (m *Metrics) start(kind string) (end func(outcome string, elapsed time.Dura
 // NewCollector returns a collector of the jobs that are not finished, read
 // from the database at each scrape, for every worker at once:
 //
-//	benchwatch_queue_jobs{kind, state}            ready, delayed or running
-//	benchwatch_queue_oldest_ready_seconds{kind}   how long the oldest ready job has waited
+//	perfgo_queue_jobs{kind, state}            ready, delayed or running
+//	perfgo_queue_oldest_ready_seconds{kind}   how long the oldest ready job has waited
 //
 // The kinds given are always reported, at 0 when they have no job, so
 // that an alert sees 0 rather than nothing.
@@ -84,10 +84,10 @@ func NewCollector(q *store.Queries, kinds ...string) prometheus.Collector {
 	return &collector{
 		stats: q.JobStats,
 		kinds: kinds,
-		jobs: prometheus.NewDesc("benchwatch_queue_jobs",
+		jobs: prometheus.NewDesc("perfgo_queue_jobs",
 			"Jobs in the queue that are not finished, by kind and state: ready, delayed (waiting to be retried) or running.",
 			[]string{"kind", "state"}, nil),
-		oldest: prometheus.NewDesc("benchwatch_queue_oldest_ready_seconds",
+		oldest: prometheus.NewDesc("perfgo_queue_oldest_ready_seconds",
 			"How long the oldest ready job of each kind has been waiting for a worker; 0 without ready jobs.",
 			[]string{"kind"}, nil),
 	}

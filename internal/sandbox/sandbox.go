@@ -21,8 +21,8 @@ import (
 )
 
 const (
-	// Label is set, with the value "1", on every container of the sandbox,
-	// so that Prune can find the ones a killed worker left behind.
+	// Label is stable across renames so Prune also finds containers left by
+	// previous versions of the worker.
 	Label = "dev.benchwatch.sandbox"
 	// DefaultImage is the image used when Spec.Image is empty: the exact Go
 	// version of the project.

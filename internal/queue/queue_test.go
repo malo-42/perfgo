@@ -14,9 +14,20 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 
-	"github.com/malo-42/benchwatch/internal/store"
-	"github.com/malo-42/benchwatch/internal/store/storetest"
+	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/internal/store/storetest"
 )
+
+func TestApprovalLabel(t *testing.T) {
+	for _, label := range []string{ApprovalLabel, "benchwatch:run"} {
+		if !IsApprovalLabel(label) {
+			t.Errorf("IsApprovalLabel(%q) = false", label)
+		}
+	}
+	if IsApprovalLabel("performance") {
+		t.Error("unrelated label accepted")
+	}
+}
 
 func TestBackoff(t *testing.T) {
 	want := map[int]time.Duration{0: 10 * time.Second, 1: 10 * time.Second, 2: 20 * time.Second,
@@ -296,7 +307,7 @@ func TestPoolFailures(t *testing.T) {
 	}
 }
 
-// checkJobs checks benchwatch_jobs_total for each {kind, outcome}, and
+// checkJobs checks perfgo_jobs_total for each {kind, outcome}, and
 // that no job is left running.
 func checkJobs(t *testing.T, m *Metrics, want map[[2]string]float64) {
 	t.Helper()

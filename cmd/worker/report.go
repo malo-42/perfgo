@@ -7,14 +7,14 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/malo-42/benchwatch/internal/bench"
-	"github.com/malo-42/benchwatch/internal/github"
-	"github.com/malo-42/benchwatch/internal/queue"
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/bench"
+	"github.com/malo-42/perfgo/internal/github"
+	"github.com/malo-42/perfgo/internal/queue"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
-// checkName is the name of the check runs of benchwatch on GitHub.
-const checkName = "benchwatch"
+// checkName is the name of the check runs of perfgo on GitHub.
+const checkName = "perfgo"
 
 const (
 	// maxRows is the number of comparisons shown in a report: the most
@@ -24,7 +24,7 @@ const (
 	maxCauses = 3
 )
 
-// verdictOrder is the display order of the verdicts, like in bw compare.
+// verdictOrder is the display order of the verdicts, like in perfgo compare.
 var verdictOrder = []string{
 	bench.VerdictRegression, bench.VerdictImprovement, bench.VerdictSmall,
 	bench.VerdictSame, bench.VerdictUnknown, bench.VerdictModified,
@@ -56,7 +56,7 @@ func checkRun(run store.Run, rounds int, title, body string, regressions int) gi
 		c.Status = github.CheckQueued
 		c.Output = github.CheckOutput{
 			Title: "Waiting for approval",
-			Summary: "This pull request comes from a fork: benchwatch runs its code only once a maintainer approves it.\n\n" +
+			Summary: "This pull request comes from a fork: perfgo runs its code only once a maintainer approves it.\n\n" +
 				"A maintainer approves this commit by adding the label `" + queue.ApprovalLabel + "` to the pull request. " +
 				"The label approves one commit: for a later one, remove it and add it again.",
 		}
@@ -83,7 +83,7 @@ func checkRun(run store.Run, rounds int, title, body string, regressions int) gi
 			fence += "`"
 		}
 		c.Output = github.CheckOutput{Title: "Could not measure", Summary: fmt.Sprintf(
-			"benchwatch could not measure `%s` against %s:\n\n%s\n%s\n%s", short(run.CommitSHA), base, fence, run.Error, fence)}
+			"perfgo could not measure `%s` against %s:\n\n%s\n%s\n%s", short(run.CommitSHA), base, fence, run.Error, fence)}
 	}
 	c.Output.Summary = truncate(c.Output.Summary, github.MaxCheckText)
 	return c
@@ -158,7 +158,7 @@ func comment(body, details string) string {
 	if details != "" {
 		footer = "Updated for each new commit of the pull request · [details](" + details + ")"
 	}
-	return truncate("## benchwatch\n\n"+body+"\n<sub>"+footer+"</sub>\n", github.MaxCheckText)
+	return truncate("## perfgo\n\n"+body+"\n<sub>"+footer+"</sub>\n", github.MaxCheckText)
 }
 
 // verdictTitle sums up a run in a few words: "2 regressions, 1
@@ -226,8 +226,20 @@ func writeTable(b *strings.Builder, cs []store.Comparison) {
 // note at the end if it was cut.
 func truncate(s string, n int) string {
 	const note = "\n\n_The report was cut: it is too long for GitHub._\n"
+	if n <= 0 {
+		return ""
+	}
 	if len(s) <= n {
 		return s
+	}
+	// A limit smaller than the note cannot hold both content and the note.
+	// Keep a valid UTF-8 prefix and respect the limit rather than panicking.
+	if n <= len(note) {
+		cut := n
+		for cut > 0 && !utf8.RuneStart(s[cut]) {
+			cut--
+		}
+		return s[:cut]
 	}
 	cut := n - len(note)
 	for cut > 0 && !utf8.RuneStart(s[cut]) {

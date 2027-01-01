@@ -40,9 +40,9 @@ func TestGitHubDisabled(t *testing.T) {
 
 func TestGitHubAPI(t *testing.T) {
 	a, err := LoadAPI(env(map[string]string{
-		"DATABASE_URL": "x", "BENCHWATCH_GITHUB_CLIENT_ID": "Iv23liTest", "BENCHWATCH_GITHUB_CLIENT_SECRET": "s3cret",
-		"BENCHWATCH_GITHUB_WEBHOOK_SECRET": "0123456789abcdef", "BENCHWATCH_GITHUB_API_URL": "https://ghe.example.com/api/v3/",
-		"BENCHWATCH_GITHUB_PRIVATE_KEY_FILE": "/does/not/matter/for/the/api",
+		"DATABASE_URL": "x", "PERFGO_GITHUB_CLIENT_ID": "Iv23liTest", "PERFGO_GITHUB_CLIENT_SECRET": "s3cret",
+		"PERFGO_GITHUB_WEBHOOK_SECRET": "0123456789abcdef", "PERFGO_GITHUB_API_URL": "https://ghe.example.com/api/v3/",
+		"PERFGO_GITHUB_PRIVATE_KEY_FILE": "/does/not/matter/for/the/api",
 	}))
 	if err != nil {
 		t.Fatal(err)
@@ -60,13 +60,13 @@ func TestGitHubAPIInvalid(t *testing.T) {
 		env  map[string]string
 		want []string
 	}{
-		{"client ID alone", map[string]string{"BENCHWATCH_GITHUB_CLIENT_ID": "Iv23li"},
-			[]string{"BENCHWATCH_GITHUB_CLIENT_SECRET is required", "BENCHWATCH_GITHUB_WEBHOOK_SECRET is required"}},
-		{"secret alone", map[string]string{"BENCHWATCH_GITHUB_WEBHOOK_SECRET": "0123456789abcdef"},
-			[]string{"BENCHWATCH_GITHUB_CLIENT_ID is required with BENCHWATCH_GITHUB_WEBHOOK_SECRET"}},
-		{"short secret", map[string]string{"BENCHWATCH_GITHUB_CLIENT_ID": "Iv23li", "BENCHWATCH_GITHUB_CLIENT_SECRET": "s",
-			"BENCHWATCH_GITHUB_WEBHOOK_SECRET": "short"}, []string{"at least 16 characters"}},
-		{"bad URL", map[string]string{"BENCHWATCH_GITHUB_URL": "github.com"}, []string{"BENCHWATCH_GITHUB_URL must be an http(s) URL"}},
+		{"client ID alone", map[string]string{"PERFGO_GITHUB_CLIENT_ID": "Iv23li"},
+			[]string{"PERFGO_GITHUB_CLIENT_SECRET is required", "PERFGO_GITHUB_WEBHOOK_SECRET is required"}},
+		{"secret alone", map[string]string{"PERFGO_GITHUB_WEBHOOK_SECRET": "0123456789abcdef"},
+			[]string{"PERFGO_GITHUB_CLIENT_ID is required with PERFGO_GITHUB_WEBHOOK_SECRET"}},
+		{"short secret", map[string]string{"PERFGO_GITHUB_CLIENT_ID": "Iv23li", "PERFGO_GITHUB_CLIENT_SECRET": "s",
+			"PERFGO_GITHUB_WEBHOOK_SECRET": "short"}, []string{"at least 16 characters"}},
+		{"bad URL", map[string]string{"PERFGO_GITHUB_URL": "github.com"}, []string{"PERFGO_GITHUB_URL must be an http(s) URL"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			tc.env["DATABASE_URL"] = "x"
@@ -91,14 +91,14 @@ func TestGitHubWorker(t *testing.T) {
 	}
 	oneLine := strings.ReplaceAll(strings.TrimSpace(pemText), "\n", `\n`)
 	for name, vars := range map[string]map[string]string{
-		"from a file":           {"BENCHWATCH_GITHUB_PRIVATE_KEY_FILE": file},
-		"inline":                {"BENCHWATCH_GITHUB_PRIVATE_KEY": pemText},
-		"inline, on one line":   {"BENCHWATCH_GITHUB_PRIVATE_KEY": oneLine},
-		"with the API settings": {"BENCHWATCH_GITHUB_PRIVATE_KEY": pemText, "BENCHWATCH_GITHUB_WEBHOOK_SECRET": "ignored"},
+		"from a file":           {"PERFGO_GITHUB_PRIVATE_KEY_FILE": file},
+		"inline":                {"PERFGO_GITHUB_PRIVATE_KEY": pemText},
+		"inline, on one line":   {"PERFGO_GITHUB_PRIVATE_KEY": oneLine},
+		"with the API settings": {"PERFGO_GITHUB_PRIVATE_KEY": pemText, "PERFGO_GITHUB_WEBHOOK_SECRET": "ignored"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			vars["DATABASE_URL"] = "x"
-			vars["BENCHWATCH_GITHUB_CLIENT_ID"] = "Iv23liTest"
+			vars["PERFGO_GITHUB_CLIENT_ID"] = "Iv23liTest"
 			w, err := LoadWorker(env(vars))
 			if err != nil {
 				t.Fatal(err)
@@ -122,8 +122,8 @@ func TestGitAuthOtherHost(t *testing.T) {
 		"/srv/git/{owner}/{name}.git":                    false,
 	} {
 		w, err := LoadWorker(env(map[string]string{
-			"DATABASE_URL": "x", "BENCHWATCH_GITHUB_CLIENT_ID": "Iv23li", "BENCHWATCH_GITHUB_PRIVATE_KEY": pemText,
-			"BENCHWATCH_GIT_URL": url,
+			"DATABASE_URL": "x", "PERFGO_GITHUB_CLIENT_ID": "Iv23li", "PERFGO_GITHUB_PRIVATE_KEY": pemText,
+			"PERFGO_GIT_URL": url,
 		}))
 		if err != nil {
 			t.Fatal(err)
@@ -141,13 +141,13 @@ func TestGitHubWorkerInvalid(t *testing.T) {
 		env  map[string]string
 		want string
 	}{
-		{"no key", map[string]string{"BENCHWATCH_GITHUB_CLIENT_ID": "Iv23li"}, "BENCHWATCH_GITHUB_PRIVATE_KEY or BENCHWATCH_GITHUB_PRIVATE_KEY_FILE is required"},
-		{"key alone", map[string]string{"BENCHWATCH_GITHUB_PRIVATE_KEY": pemText}, "BENCHWATCH_GITHUB_CLIENT_ID is required with the private key"},
-		{"both keys", map[string]string{"BENCHWATCH_GITHUB_CLIENT_ID": "Iv23li", "BENCHWATCH_GITHUB_PRIVATE_KEY": pemText,
-			"BENCHWATCH_GITHUB_PRIVATE_KEY_FILE": "/k.pem"}, "cannot be both set"},
-		{"missing file", map[string]string{"BENCHWATCH_GITHUB_CLIENT_ID": "Iv23li", "BENCHWATCH_GITHUB_PRIVATE_KEY_FILE": "/does/not/exist.pem"},
-			"BENCHWATCH_GITHUB_PRIVATE_KEY_FILE cannot be read"},
-		{"not a key", map[string]string{"BENCHWATCH_GITHUB_CLIENT_ID": "Iv23li", "BENCHWATCH_GITHUB_PRIVATE_KEY": "ghp_notakey"},
+		{"no key", map[string]string{"PERFGO_GITHUB_CLIENT_ID": "Iv23li"}, "PERFGO_GITHUB_PRIVATE_KEY or PERFGO_GITHUB_PRIVATE_KEY_FILE is required"},
+		{"key alone", map[string]string{"PERFGO_GITHUB_PRIVATE_KEY": pemText}, "PERFGO_GITHUB_CLIENT_ID is required with the private key"},
+		{"both keys", map[string]string{"PERFGO_GITHUB_CLIENT_ID": "Iv23li", "PERFGO_GITHUB_PRIVATE_KEY": pemText,
+			"PERFGO_GITHUB_PRIVATE_KEY_FILE": "/k.pem"}, "cannot be both set"},
+		{"missing file", map[string]string{"PERFGO_GITHUB_CLIENT_ID": "Iv23li", "PERFGO_GITHUB_PRIVATE_KEY_FILE": "/does/not/exist.pem"},
+			"PERFGO_GITHUB_PRIVATE_KEY_FILE cannot be read"},
+		{"not a key", map[string]string{"PERFGO_GITHUB_CLIENT_ID": "Iv23li", "PERFGO_GITHUB_PRIVATE_KEY": "ghp_notakey"},
 			"is not the private key of a GitHub App"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

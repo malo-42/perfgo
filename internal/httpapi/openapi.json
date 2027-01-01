@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "benchwatch API",
+    "title": "perfgo API",
     "version": "0.3.0-dev",
-    "description": "The REST API of benchwatch: repositories, benchmark histories, runs with their verdicts and probable causes, and settings. Every request under /api needs the session cookie, except this document; users get one by signing in with GitHub at /auth/login. The GitHub App sends its signed webhooks to /webhooks/github. Errors always have the Error shape. Lists are paginated with opaque cursors.",
+    "description": "The REST API of perfgo: repositories, benchmark histories, runs with their verdicts and probable causes, and settings. Every request under /api needs the session cookie, except this document; users get one by signing in with GitHub at /auth/login. The GitHub App sends its signed webhooks to /webhooks/github. Errors always have the Error shape. Lists are paginated with opaque cursors.",
     "license": {
       "name": "MIT",
       "identifier": "MIT"
@@ -272,7 +272,7 @@
         "security": [],
         "responses": {
           "302": {
-            "description": "To GitHub, which asks the user to authorize the App; sets the short-lived bw_oauth cookie",
+            "description": "To GitHub, which asks the user to authorize the App; sets the short-lived perfgo_oauth cookie",
             "headers": {
               "Location": {
                 "description": "The authorization page of GitHub",
@@ -308,7 +308,7 @@
         "tags": [
           "session"
         ],
-        "description": "Checks the state against the bw_oauth cookie, trades the code for a user access token, reads the user and the repositories they reach through the App, replaces their access with their roles on GitHub, and starts a session. The token is not kept.",
+        "description": "Checks the state against the perfgo_oauth cookie, trades the code for a user access token, reads the user and the repositories they reach through the App, replaces their access with their roles on GitHub, and starts a session. The token is not kept.",
         "parameters": [
           {
             "name": "code",
@@ -348,7 +348,7 @@
                 }
               },
               "Set-Cookie": {
-                "description": "bw_session",
+                "description": "perfgo_session",
                 "schema": {
                   "type": "string"
                 }
@@ -1029,7 +1029,7 @@
       "session": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "bw_session",
+        "name": "perfgo_session",
         "description": "Session cookie, HttpOnly, set when the user signs in with GitHub."
       }
     },
@@ -1318,7 +1318,7 @@
       },
       "Settings": {
         "type": "object",
-        "description": "Measurement settings, with the defaults of benchwatch filled in.",
+        "description": "Measurement settings, with the defaults of perfgo filled in.",
         "required": [
           "threshold",
           "alpha",
@@ -1704,7 +1704,7 @@
               "failed",
               "cancelled"
             ],
-            "description": "waiting: a pull request from a fork, until a maintainer adds the label benchwatch:run; cancelled: a newer commit or the closing of the pull request made it useless."
+            "description": "waiting: a pull request from a fork, until a maintainer adds the label perfgo:run; cancelled: a newer commit or the closing of the pull request made it useless."
           },
           "go_version": {
             "type": "string",
@@ -2017,7 +2017,7 @@
         "properties": {
           "result": {
             "type": "string",
-            "description": "What benchwatch did with the event, for humans; GitHub shows it in the recent deliveries of the App."
+            "description": "What perfgo did with the event, for humans; GitHub shows it in the recent deliveries of the App."
           },
           "run_id": {
             "type": "integer",

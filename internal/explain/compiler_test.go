@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malo-42/benchwatch/internal/bench"
+	"github.com/malo-42/perfgo/internal/bench"
 )
 
 const fixture = "testdata/escape"

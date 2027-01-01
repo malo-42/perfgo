@@ -83,7 +83,7 @@ export function finished(status: string): boolean {
   return status === "done" || status === "failed" || status === "cancelled";
 }
 
-/** verdictLabel is the text of a verdict, as bw prints it. */
+/** verdictLabel is the text of a verdict, as perfgo prints it. */
 export function verdictLabel(verdict: string): string {
   switch (verdict) {
     case "~":

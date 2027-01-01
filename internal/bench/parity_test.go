@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/malo-42/benchwatch/internal/bench"
-	"github.com/malo-42/benchwatch/internal/stats"
+	"github.com/malo-42/perfgo/internal/bench"
+	"github.com/malo-42/perfgo/internal/stats"
 )
 
 // TestParityBenchstat checks that bench and stats reproduce the numbers

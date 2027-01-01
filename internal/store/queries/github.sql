@@ -1,8 +1,9 @@
 -- name: LockPublication :exec
 -- LockPublication makes the publications that share a key wait for each
 -- other until the end of the transaction, so that two workers never
--- create two check runs for one run, nor two comments on one pull
--- request.
+-- create two check runs for one run, nor two comments on one pull request.
+-- Its key is a stable internal identifier: changing it during a rolling
+-- upgrade would let old and new workers publish concurrently.
 SELECT pg_advisory_xact_lock(hashtextextended('benchwatch.publish:' || @key::text, 0));
 
 -- name: GetGitHubCheck :one

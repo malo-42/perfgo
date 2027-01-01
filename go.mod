@@ -1,4 +1,4 @@
-module github.com/malo-42/benchwatch
+module github.com/malo-42/perfgo
 
 go 1.27.4
 

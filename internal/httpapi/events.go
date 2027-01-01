@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 // Durations of the event streams. Variables, so that the tests can shorten

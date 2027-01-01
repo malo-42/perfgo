@@ -11,7 +11,7 @@ import (
 
 // LockName is the name of the file, in the temporary directory, that Lock
 // locks.
-const LockName = "benchwatch-sandbox-tests.lock"
+const LockName = "perfgo-sandbox-tests.lock"
 
 var (
 	mu   sync.Mutex

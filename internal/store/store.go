@@ -11,7 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/malo-42/benchwatch/migrations"
+	"github.com/malo-42/perfgo/migrations"
 )
 
 var (

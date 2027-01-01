@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/github"
-	"github.com/malo-42/benchwatch/internal/queue"
-	"github.com/malo-42/benchwatch/internal/store"
-	"github.com/malo-42/benchwatch/internal/store/storetest"
+	"github.com/malo-42/perfgo/internal/github"
+	"github.com/malo-42/perfgo/internal/queue"
+	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/internal/store/storetest"
 )
 
 // fakeGitHubAPI serves the check runs, the comments and the permissions
@@ -219,7 +219,7 @@ func TestPublishLifecycle(t *testing.T) {
 	}
 	wantRequests(t, f.gh.take(), "POST /repos/acme/parser/check-runs")
 	c := f.check(1)
-	if c["status"] != "queued" || c["head_sha"] != run.CommitSHA || c["name"] != "benchwatch" || c["external_id"] != fmt.Sprint(run.ID) ||
+	if c["status"] != "queued" || c["head_sha"] != run.CommitSHA || c["name"] != "perfgo" || c["external_id"] != fmt.Sprint(run.ID) ||
 		title(c) != "Queued" || c["details_url"] != details {
 		t.Errorf("queued check = %v", c)
 	}
@@ -258,7 +258,7 @@ func TestPublishLifecycle(t *testing.T) {
 			t.Errorf("summary does not contain %q:\n%s", want, summary(c))
 		}
 	}
-	if len(f.gh.comments) != 1 || !strings.HasPrefix(f.gh.comments[0].Body, github.Marker+"\n## benchwatch\n\n**1 regression, 1 improvement**") ||
+	if len(f.gh.comments) != 1 || !strings.HasPrefix(f.gh.comments[0].Body, github.Marker+"\n## perfgo\n\n**1 regression, 1 improvement**") ||
 		!strings.HasSuffix(f.gh.comments[0].Body, "<sub>Updated for each new commit of the pull request · [details]("+details+")</sub>\n") {
 		t.Errorf("comments = %+v", f.gh.comments)
 	}
@@ -346,7 +346,7 @@ func TestPublishStates(t *testing.T) {
 		status, conclusion, title string
 		inSummary                 string
 	}{
-		{waiting, "queued", "", "Waiting for approval", "`benchwatch:run`"},
+		{waiting, "queued", "", "Waiting for approval", "`perfgo:run`"},
 		{failed, "", "neutral", "Could not measure", "````\nsum.go:3: undefined: u\n```\n````"},
 		{cancelled, "", "cancelled", "Cancelled", "Not measured: the pull request was closed."},
 	} {

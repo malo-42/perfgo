@@ -45,7 +45,7 @@ type CheckRun struct {
 	Output      CheckOutput `json:"output"`
 }
 
-// checkRunRef is the part of the answer that benchwatch keeps.
+// checkRunRef is the part of the answer that perfgo keeps.
 type checkRunRef struct {
 	ID int64 `json:"id"`
 }

@@ -9,7 +9,7 @@ import (
 
 	"github.com/google/pprof/profile"
 
-	"github.com/malo-42/benchwatch/internal/bench"
+	"github.com/malo-42/perfgo/internal/bench"
 )
 
 func TestBenchPattern(t *testing.T) {

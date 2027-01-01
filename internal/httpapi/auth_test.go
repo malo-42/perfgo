@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/malo-42/benchwatch/internal/github"
+	"github.com/malo-42/perfgo/internal/github"
 )
 
 func TestLocalPath(t *testing.T) {

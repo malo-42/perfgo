@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Builds the files of a release into dist/: an archive of bw for each
+# Builds the files of a release into dist/: an archive of perfgo for each
 # platform with the README and the license, their SHA-256 checksums in
 # checksums.txt, and the release notes in notes.md, taken from the section
-# of the version in CHANGELOG.md. Linux and macOS only: bw stops the
+# of the version in CHANGELOG.md. Linux and macOS only: perfgo stops the
 # benchmarks with their process group, which Windows lacks (WSL runs the
 # Linux archive).
 #
 #   scripts/dist.sh v1.0.0        (or: make dist VERSION=v1.0.0)
 #
 # The Release workflow runs it for each tag. Run it from a clean checkout
-# of the tag: Go stamps the version into bw from the tag of the commit, and
+# of the tag: Go stamps the version into perfgo from the tag of the commit, and
 # the script stops if the binaries were not stamped with this version.
 # DIST_DIR changes the output directory.
 set -euo pipefail
@@ -51,13 +51,13 @@ trap 'rm -rf "$tmp"' EXIT
 
 for platform in $platforms; do
 	goos=${platform%/*} goarch=${platform#*/}
-	name=bw_${version#v}_${goos}_${goarch}
+	name=perfgo_${version#v}_${goos}_${goarch}
 	echo "dist: $name"
 	mkdir "$tmp/$name"
-	CGO_ENABLED=0 GOOS=$goos GOARCH=$goarch go build -trimpath -o "$tmp/$name/bw" ./cmd/bw
-	stamped=$(go version -m "$tmp/$name/bw" | awk '$1 == "mod" { print $3 }')
+	CGO_ENABLED=0 GOOS=$goos GOARCH=$goarch go build -trimpath -o "$tmp/$name/perfgo" ./cmd/perfgo
+	stamped=$(go version -m "$tmp/$name/perfgo" | awk '$1 == "mod" { print $3 }')
 	[ "$stamped" = "$version" ] ||
-		die "bw was stamped $stamped, not $version: build from a clean checkout of the tag $version"
+		die "perfgo was stamped $stamped, not $version: build from a clean checkout of the tag $version"
 	cp README.md LICENSE "$tmp/$name/"
 	tar -C "$tmp" -czf "$out/$name.tar.gz" "$name"
 done
@@ -68,10 +68,10 @@ $notes
 
 ### Install
 
-Install bw with Go, or download the archive of your platform below, Linux or macOS (WSL under Windows), and check it against \`checksums.txt\`:
+Install perfgo with Go, or download the archive of your platform below, Linux or macOS (WSL under Windows), and check it against \`checksums.txt\`:
 
 \`\`\`sh
-go install $module/cmd/bw@$version
+go install $module/cmd/perfgo@$version
 \`\`\`
 
 The images of the API and the worker, for amd64 and arm64:

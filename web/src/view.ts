@@ -96,7 +96,7 @@ export function errorView(err: unknown, here: string): HTMLElement {
           "div",
           { class: "notice" },
           h("h1", {}, "Sign in to continue"),
-          h("p", {}, "benchwatch shows the repositories you can see on GitHub, once you are signed in."),
+          h("p", {}, "perfgo shows the repositories you can see on GitHub, once you are signed in."),
           h("a", { class: "button", href: loginURL(here) }, "Sign in with GitHub"),
         );
       case 403:

@@ -1,12 +1,14 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
-	"github.com/malo-42/benchwatch/internal/github"
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/github"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 func float(v float64) *float64 { return &v }
@@ -62,7 +64,7 @@ func TestReport(t *testing.T) {
 		t.Errorf("body:\n%s\nwant:\n%s", body, want)
 	}
 	c := comment(body, "")
-	if !strings.HasPrefix(c, "## benchwatch\n\n**2 regressions") || !strings.HasSuffix(c, "\n<sub>Updated for each new commit of the pull request.</sub>\n") {
+	if !strings.HasPrefix(c, "## perfgo\n\n**2 regressions") || !strings.HasSuffix(c, "\n<sub>Updated for each new commit of the pull request.</sub>\n") {
 		t.Errorf("comment = %q", c)
 	}
 }
@@ -135,7 +137,7 @@ func TestCheckRun(t *testing.T) {
 	} {
 		run.Status = tc.status
 		c := checkRun(run, 10, tc.wantTitle, "report", tc.regressions)
-		if c.Name != "benchwatch" || c.HeadSHA != run.CommitSHA || c.ExternalID != "12" || c.Status != tc.wantStatus ||
+		if c.Name != "perfgo" || c.HeadSHA != run.CommitSHA || c.ExternalID != "12" || c.Status != tc.wantStatus ||
 			c.Conclusion != tc.wantConclusion || c.Output.Title != tc.wantTitle || c.Output.Summary == "" {
 			t.Errorf("%s: %+v", tc.status, c)
 		}
@@ -146,6 +148,19 @@ func TestCheckRun(t *testing.T) {
 }
 
 func TestTruncate(t *testing.T) {
+	for _, n := range []int{-1, 0, 1, 10, 40} {
+		t.Run(fmt.Sprint(n), func(t *testing.T) {
+			defer func() {
+				if r := recover(); r != nil {
+					t.Errorf("truncate panicked with limit %d: %v", n, r)
+				}
+			}()
+			got := truncate(strings.Repeat("é", 100), n)
+			if len(got) > max(n, 0) || !utf8.ValidString(got) {
+				t.Errorf("truncate(..., %d) = %q (%d bytes), want a valid prefix within the limit", n, got, len(got))
+			}
+		})
+	}
 	if got := truncate("short", 10); got != "short" {
 		t.Errorf("truncate = %q", got)
 	}

@@ -1,8 +1,8 @@
 {
-  "name": "benchwatch-web",
+  "name": "perfgo-web",
   "private": true,
   "type": "module",
-  "description": "The dashboard of benchwatch, embedded in cmd/api.",
+  "description": "The dashboard of perfgo, embedded in cmd/api.",
   "license": "MIT",
   "engines": {
     "node": ">=22.12"

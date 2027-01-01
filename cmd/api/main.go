@@ -1,14 +1,14 @@
-// Api serves the REST API of benchwatch (see internal/httpapi and
-// docs/api.md) and its dashboard, embedded in the binary (see web and
-// docs/dashboard.md). With a GitHub App, it also receives the webhooks of
-// the App and signs users in with GitHub (see docs/github-app.md).
+// Api serves the REST API of perfgo (see internal/httpapi and
+// docs/operations.md) and its dashboard, embedded in the binary (see web and
+// docs/ARCHITECTURE.md). With a GitHub App, it also receives the webhooks of
+// the App and signs users in with GitHub (see docs/github.md).
 //
 // Configuration comes from environment variables (see internal/config):
 // DATABASE_URL is required. SIGTERM or Ctrl+C stops it gracefully: it stops
 // accepting connections and lets the running requests finish.
 //
 // Its metrics, profiles and health checks are served on a private address,
-// BENCHWATCH_ADMIN_ADDR (see internal/admin and docs/operations.md).
+// PERFGO_ADMIN_ADDR (see internal/admin and docs/operations.md).
 //
 // Usage:
 //
@@ -33,12 +33,12 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/malo-42/benchwatch/internal/admin"
-	"github.com/malo-42/benchwatch/internal/config"
-	"github.com/malo-42/benchwatch/internal/github"
-	"github.com/malo-42/benchwatch/internal/httpapi"
-	"github.com/malo-42/benchwatch/internal/store"
-	"github.com/malo-42/benchwatch/web"
+	"github.com/malo-42/perfgo/internal/admin"
+	"github.com/malo-42/perfgo/internal/config"
+	"github.com/malo-42/perfgo/internal/github"
+	"github.com/malo-42/perfgo/internal/httpapi"
+	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/web"
 )
 
 // githubTimeout bounds each call to GitHub during a sign-in.

@@ -1,4 +1,4 @@
-// Package httpapi serves the REST API of benchwatch: the repositories a
+// Package httpapi serves the REST API of perfgo: the repositories a
 // user can see, the history of their benchmarks, the runs with their
 // verdicts and probable causes, and the settings of a repository.
 //

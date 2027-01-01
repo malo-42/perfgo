@@ -7,11 +7,11 @@ import (
 )
 
 // TestRealProject compiles and runs the benchmarks of a real module, given
-// by BW_REAL_MODULE (for example a clone of github.com/google/uuid).
+// by PERFGO_REAL_MODULE (for example a clone of github.com/google/uuid).
 func TestRealProject(t *testing.T) {
-	dir := os.Getenv("BW_REAL_MODULE")
+	dir := os.Getenv("PERFGO_REAL_MODULE")
 	if dir == "" {
-		t.Skip("BW_REAL_MODULE is not set")
+		t.Skip("PERFGO_REAL_MODULE is not set")
 	}
 	needGo(t)
 	bin, err := Compile(t.Context(), dir, ".", filepath.Join(t.TempDir(), "real.test"))

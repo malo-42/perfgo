@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # move-major-tag.sh points the tag of a major version, like v1, at the
-# version tag $1, like v1.2.3, and pushes it: "uses: malo-42/benchwatch@v1"
+# version tag $1, like v1.2.3, and pushes it: "uses: malo-42/perfgo@v1"
 # then gets the latest 1.x version. The Release workflow runs it after
 # each release. A pre-release (v1.3.0-rc.1), or a version older than the
 # latest one of its major (a fix of an older line), leaves the tag alone.

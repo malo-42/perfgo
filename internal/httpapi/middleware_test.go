@@ -10,6 +10,26 @@ import (
 	"time"
 )
 
+type writeHeaderRecorder struct {
+	http.ResponseWriter
+	calls int
+}
+
+func (w *writeHeaderRecorder) WriteHeader(status int) {
+	w.calls++
+	w.ResponseWriter.WriteHeader(status)
+}
+
+func TestStatusWriterKeepsFirstStatus(t *testing.T) {
+	base := &writeHeaderRecorder{ResponseWriter: httptest.NewRecorder()}
+	sw := &statusWriter{ResponseWriter: base}
+	sw.WriteHeader(http.StatusCreated)
+	sw.WriteHeader(http.StatusInternalServerError)
+	if sw.status != http.StatusCreated || base.calls != 1 || base.ResponseWriter.(*httptest.ResponseRecorder).Code != http.StatusCreated {
+		t.Errorf("status = %d, underlying calls = %d; want first status %d and one call", sw.status, base.calls, http.StatusCreated)
+	}
+}
+
 func TestRequestID(t *testing.T) {
 	log, _ := testLogger()
 	h := New(nil, testConfig(), log).Handler()

@@ -1,4 +1,4 @@
-// The dashboard of benchwatch: a single page application with four pages,
+// The dashboard of perfgo: a single page application with four pages,
 // served by the API itself. The router uses the History API, so every
 // page has a real address that can be shared.
 
@@ -52,7 +52,7 @@ async function render(): Promise<void> {
     query: new URLSearchParams(location.search),
     hash: decodeURIComponent(location.hash.slice(1)),
     title: (text) => {
-      document.title = text ? `${text} · benchwatch` : "benchwatch";
+      document.title = text ? `${text} · perfgo` : "perfgo";
     },
     crumbs: (...steps) => drawCrumbs(steps),
   };

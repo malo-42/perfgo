@@ -13,7 +13,7 @@ func webFiles() fstest.MapFS {
 	return fstest.MapFS{
 		"index.html":         {Data: []byte(testIndex)},
 		"favicon.svg":        {Data: []byte(`<svg xmlns="http://www.w3.org/2000/svg"/>`)},
-		"assets/app-1a2b.js": {Data: []byte(`console.log("benchwatch")`)},
+		"assets/app-1a2b.js": {Data: []byte(`console.log("perfgo")`)},
 	}
 }
 
@@ -38,7 +38,7 @@ func TestWeb(t *testing.T) {
 		{"a benchmark with a slash", "/repos/3/benchmarks/Encode%2Fjson-8?package=example.com%2Fcodec", testIndex, "text/html; charset=utf-8", "no-cache"},
 		{"an unknown page", "/nope/nothing", testIndex, "text/html; charset=utf-8", "no-cache"},
 		{"index.html itself", "/index.html", testIndex, "text/html; charset=utf-8", "no-cache"},
-		{"an asset", "/assets/app-1a2b.js", `console.log("benchwatch")`, "text/javascript; charset=utf-8", "public, max-age=31536000, immutable"},
+		{"an asset", "/assets/app-1a2b.js", `console.log("perfgo")`, "text/javascript; charset=utf-8", "public, max-age=31536000, immutable"},
 		{"the icon", "/favicon.svg", `<svg xmlns="http://www.w3.org/2000/svg"/>`, "image/svg+xml", "no-cache"},
 		{"a path to clean", "/assets/../favicon.svg", `<svg xmlns="http://www.w3.org/2000/svg"/>`, "image/svg+xml", "no-cache"},
 	}

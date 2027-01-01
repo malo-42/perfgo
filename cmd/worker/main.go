@@ -1,4 +1,4 @@
-// Worker runs the benchwatch measurement jobs: it takes them from the queue
+// Worker runs the perfgo measurement jobs: it takes them from the queue
 // in PostgreSQL, measures each version in Docker containers, compares and
 // explains, and stores the results.
 //
@@ -9,7 +9,7 @@
 // gracefully.
 //
 // Its metrics, profiles and health checks are served on a private address,
-// BENCHWATCH_ADMIN_ADDR (see internal/admin and docs/operations.md). It is
+// PERFGO_ADMIN_ADDR (see internal/admin and docs/operations.md). It is
 // ready once Docker, the image and the directories have been checked, while
 // PostgreSQL and Docker answer.
 //
@@ -35,14 +35,14 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/malo-42/benchwatch/internal/admin"
-	"github.com/malo-42/benchwatch/internal/bench"
-	"github.com/malo-42/benchwatch/internal/config"
-	"github.com/malo-42/benchwatch/internal/explain"
-	"github.com/malo-42/benchwatch/internal/github"
-	"github.com/malo-42/benchwatch/internal/queue"
-	"github.com/malo-42/benchwatch/internal/sandbox"
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/admin"
+	"github.com/malo-42/perfgo/internal/bench"
+	"github.com/malo-42/perfgo/internal/config"
+	"github.com/malo-42/perfgo/internal/explain"
+	"github.com/malo-42/perfgo/internal/github"
+	"github.com/malo-42/perfgo/internal/queue"
+	"github.com/malo-42/perfgo/internal/sandbox"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 // githubWorkers is the number of jobs that talk to GitHub at the same
@@ -216,7 +216,7 @@ func start(ctx context.Context, cfg config.Worker, st *store.Store, metrics *que
 // no curl.
 func probe(ctx context.Context, addr string, stderr io.Writer) int {
 	if addr == "" {
-		_, _ = fmt.Fprintln(stderr, "worker: -healthcheck needs the admin server, which BENCHWATCH_ADMIN_ADDR=off turns off")
+		_, _ = fmt.Fprintln(stderr, "worker: -healthcheck needs the admin server, which PERFGO_ADMIN_ADDR=off turns off")
 		return 2
 	}
 	url, err := admin.LocalURL(addr, "/readyz")

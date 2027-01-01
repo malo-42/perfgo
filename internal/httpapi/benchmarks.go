@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 // listBenchmarks returns the benchmarks of a repository with their latest

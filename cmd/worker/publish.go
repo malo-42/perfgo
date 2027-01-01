@@ -10,9 +10,9 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/github"
-	"github.com/malo-42/benchwatch/internal/queue"
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/github"
+	"github.com/malo-42/perfgo/internal/queue"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 // publishTimeout bounds a publication or an approval, GitHub calls

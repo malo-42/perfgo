@@ -10,8 +10,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 
-	"github.com/malo-42/benchwatch/internal/store"
-	"github.com/malo-42/benchwatch/internal/store/storetest"
+	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/internal/store/storetest"
 )
 
 func TestCollector(t *testing.T) {
@@ -47,19 +47,19 @@ func TestCollector(t *testing.T) {
 	reg := prometheus.NewPedanticRegistry()
 	reg.MustRegister(c)
 	want := `
-# HELP benchwatch_queue_jobs Jobs in the queue that are not finished, by kind and state: ready, delayed (waiting to be retried) or running.
-# TYPE benchwatch_queue_jobs gauge
-benchwatch_queue_jobs{kind="approve",state="delayed"} 0
-benchwatch_queue_jobs{kind="approve",state="ready"} 0
-benchwatch_queue_jobs{kind="approve",state="running"} 0
-benchwatch_queue_jobs{kind="measure",state="delayed"} 1
-benchwatch_queue_jobs{kind="measure",state="ready"} 2
-benchwatch_queue_jobs{kind="measure",state="running"} 0
-benchwatch_queue_jobs{kind="publish",state="delayed"} 0
-benchwatch_queue_jobs{kind="publish",state="ready"} 0
-benchwatch_queue_jobs{kind="publish",state="running"} 1
+# HELP perfgo_queue_jobs Jobs in the queue that are not finished, by kind and state: ready, delayed (waiting to be retried) or running.
+# TYPE perfgo_queue_jobs gauge
+perfgo_queue_jobs{kind="approve",state="delayed"} 0
+perfgo_queue_jobs{kind="approve",state="ready"} 0
+perfgo_queue_jobs{kind="approve",state="running"} 0
+perfgo_queue_jobs{kind="measure",state="delayed"} 1
+perfgo_queue_jobs{kind="measure",state="ready"} 2
+perfgo_queue_jobs{kind="measure",state="running"} 0
+perfgo_queue_jobs{kind="publish",state="delayed"} 0
+perfgo_queue_jobs{kind="publish",state="ready"} 0
+perfgo_queue_jobs{kind="publish",state="running"} 1
 `
-	if err := testutil.GatherAndCompare(reg, strings.NewReader(want), "benchwatch_queue_jobs"); err != nil {
+	if err := testutil.GatherAndCompare(reg, strings.NewReader(want), "perfgo_queue_jobs"); err != nil {
 		t.Error(err)
 	}
 	families, err := reg.Gather()
@@ -68,7 +68,7 @@ benchwatch_queue_jobs{kind="publish",state="running"} 1
 	}
 	oldest := make(map[string]float64)
 	for _, mf := range families {
-		if mf.GetName() == "benchwatch_queue_oldest_ready_seconds" {
+		if mf.GetName() == "perfgo_queue_oldest_ready_seconds" {
 			for _, m := range mf.GetMetric() {
 				oldest[m.GetLabel()[0].GetValue()] = m.GetGauge().GetValue()
 			}
@@ -86,7 +86,7 @@ benchwatch_queue_jobs{kind="publish",state="running"} 1
 
 	// A kind that only the database knows is reported too.
 	enqueue(t, s, "cleanup", 3)
-	if n := testutil.CollectAndCount(c, "benchwatch_queue_jobs"); n != 12 {
+	if n := testutil.CollectAndCount(c, "perfgo_queue_jobs"); n != 12 {
 		t.Errorf("%d series, want 12 with the unknown kind", n)
 	}
 }

@@ -104,7 +104,7 @@ export interface paths {
         };
         /**
          * Where GitHub sends the user back
-         * @description Checks the state against the bw_oauth cookie, trades the code for a user access token, reads the user and the repositories they reach through the App, replaces their access with their roles on GitHub, and starts a session. The token is not kept.
+         * @description Checks the state against the perfgo_oauth cookie, trades the code for a user access token, reads the user and the repositories they reach through the App, replaces their access with their roles on GitHub, and starts a session. The token is not kept.
          */
         get: operations["authCallback"];
         put?: never;
@@ -355,7 +355,7 @@ export interface components {
             name: string;
             avatar_url: string;
         };
-        /** @description Measurement settings, with the defaults of benchwatch filled in. */
+        /** @description Measurement settings, with the defaults of perfgo filled in. */
         Settings: {
             /** @description Minimum change, in %, to report a regression or an improvement. Default 5. */
             threshold: number;
@@ -470,7 +470,7 @@ export interface components {
             base_sha: string | null;
             pr_number: number | null;
             /**
-             * @description waiting: a pull request from a fork, until a maintainer adds the label benchwatch:run; cancelled: a newer commit or the closing of the pull request made it useless.
+             * @description waiting: a pull request from a fork, until a maintainer adds the label perfgo:run; cancelled: a newer commit or the closing of the pull request made it useless.
              * @enum {string}
              */
             status: "waiting" | "queued" | "running" | "done" | "failed" | "cancelled";
@@ -589,7 +589,7 @@ export interface components {
          *     }
          */
         WebhookResult: {
-            /** @description What benchwatch did with the event, for humans; GitHub shows it in the recent deliveries of the App. */
+            /** @description What perfgo did with the event, for humans; GitHub shows it in the recent deliveries of the App. */
             result: string;
             /**
              * Format: int64
@@ -891,7 +891,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description To GitHub, which asks the user to authorize the App; sets the short-lived bw_oauth cookie */
+            /** @description To GitHub, which asks the user to authorize the App; sets the short-lived perfgo_oauth cookie */
             302: {
                 headers: {
                     /** @description The authorization page of GitHub */
@@ -932,7 +932,7 @@ export interface operations {
                 headers: {
                     /** @description The next parameter of /auth/login */
                     Location?: string;
-                    /** @description bw_session */
+                    /** @description perfgo_session */
                     "Set-Cookie"?: string;
                     [name: string]: unknown;
                 };

@@ -19,7 +19,7 @@ clean: ## Remove bin/ and dist/
 db: ## Start PostgreSQL in Docker and wait until it is ready
 	docker compose up -d --wait db
 
-dist: ## Build the archives of bw and the notes of a release into dist/ (VERSION=v1.2.3)
+dist: ## Build the archives of perfgo and the notes of a release into dist/ (VERSION=v1.2.3)
 	bash scripts/dist.sh '$(VERSION)'
 
 down: ## Stop the services of docker compose; the data stays
@@ -29,8 +29,8 @@ fmt: ## Format code (gofmt, goimports)
 	golangci-lint fmt
 
 images: ## Build the Docker images of the API and the worker
-	docker build --target api -t benchwatch-api .
-	docker build --target worker -t benchwatch-worker .
+	docker build --target api -t perfgo-api .
+	docker build --target worker -t perfgo-worker .
 
 install: ## Install Go, golangci-lint, sqlc, Node.js and Docker (Fedora, WSL included)
 	bash scripts/install.sh
@@ -45,10 +45,10 @@ test: ## Run tests with the race detector
 	go test -race ./...
 
 test-all: db vet lint web-check ## Start PostgreSQL, then run vet, lint, the checks of the dashboard and every test
-	BENCHWATCH_TEST_DATABASE_URL='$(TEST_DATABASE_URL)' go test -race -count=1 ./...
+	PERFGO_TEST_DATABASE_URL='$(TEST_DATABASE_URL)' go test -race -count=1 ./...
 
 test-db: ## Run the database tests against the PostgreSQL of make db
-	BENCHWATCH_TEST_DATABASE_URL='$(TEST_DATABASE_URL)' go test -race -count=1 $(DB_PACKAGES)
+	PERFGO_TEST_DATABASE_URL='$(TEST_DATABASE_URL)' go test -race -count=1 $(DB_PACKAGES)
 
 tidy: ## Tidy go.mod and go.sum
 	go mod tidy

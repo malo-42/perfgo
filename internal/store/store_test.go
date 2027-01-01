@@ -17,26 +17,46 @@ import (
 
 // testDatabaseURL is the variable that enables the database tests. It
 // points at a PostgreSQL server where the user can create databases, like
-// postgres://benchwatch:benchwatch@localhost:5432/benchwatch.
-const testDatabaseURL = "BENCHWATCH_TEST_DATABASE_URL"
+// postgres://perfgo:perfgo@localhost:5432/perfgo.
+const testDatabaseURL = "PERFGO_TEST_DATABASE_URL"
+const legacyTestDatabaseURL = "BENCHWATCH_TEST_DATABASE_URL"
+
+func TestTestAdminURLLegacyAndPrecedence(t *testing.T) {
+	t.Setenv(testDatabaseURL, "")
+	t.Setenv(legacyTestDatabaseURL, "postgres://legacy")
+	if got := testAdminURL(); got != "postgres://legacy" {
+		t.Fatalf("testAdminURL() = %q, want legacy URL", got)
+	}
+	t.Setenv(testDatabaseURL, "postgres://new")
+	if got := testAdminURL(); got != "postgres://new" {
+		t.Fatalf("testAdminURL() = %q, want new URL to win", got)
+	}
+}
+
+func testAdminURL() string {
+	if admin := os.Getenv(testDatabaseURL); admin != "" {
+		return admin
+	}
+	return os.Getenv(legacyTestDatabaseURL)
+}
 
 // emptyStore opens a new, empty database, dropped at the end of the test.
-// The test is skipped with -short or when BENCHWATCH_TEST_DATABASE_URL is
+// The test is skipped with -short or when PERFGO_TEST_DATABASE_URL is
 // not set.
 func emptyStore(t *testing.T) *Store {
 	t.Helper()
 	if testing.Short() {
 		t.Skip("database test skipped with -short")
 	}
-	admin := os.Getenv(testDatabaseURL)
+	admin := testAdminURL()
 	if admin == "" {
-		t.Skip("database test skipped: " + testDatabaseURL + " is not set")
+		t.Skip("database test skipped: " + testDatabaseURL + " or " + legacyTestDatabaseURL + " is not set")
 	}
 	conn, err := pgx.Connect(t.Context(), admin)
 	if err != nil {
 		t.Fatal(err)
 	}
-	name := "bwtest_" + rand.Text()[:12]
+	name := "perfgotest_" + rand.Text()[:12]
 	ident := pgx.Identifier{name}.Sanitize()
 	if _, err := conn.Exec(t.Context(), "CREATE DATABASE "+ident); err != nil {
 		t.Fatal(err)
@@ -131,15 +151,15 @@ func TestRepositories(t *testing.T) {
 
 	// Renamed on GitHub: same row, new name, settings kept.
 	renamed, err := s.UpsertRepository(ctx, UpsertRepositoryParams{
-		GitHubID: 42, Owner: "Malo-42", Name: "BenchWatch", InstallationID: 8, DefaultBranch: "trunk",
+		GitHubID: 42, Owner: "Malo-42", Name: "PerfGo", InstallationID: 8, DefaultBranch: "trunk",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if renamed.ID != repo.ID || renamed.Name != "BenchWatch" || renamed.Settings != settings || renamed.InstallationID != 8 {
+	if renamed.ID != repo.ID || renamed.Name != "PerfGo" || renamed.Settings != settings || renamed.InstallationID != 8 {
 		t.Errorf("after upsert = %+v", renamed)
 	}
-	byName, err := s.GetRepositoryByName(ctx, GetRepositoryByNameParams{Owner: "malo-42", Name: "benchwatch"})
+	byName, err := s.GetRepositoryByName(ctx, GetRepositoryByNameParams{Owner: "malo-42", Name: "perfgo"})
 	if err != nil || byName.ID != repo.ID {
 		t.Errorf("GetRepositoryByName ignoring case = %+v, %v", byName, err)
 	}

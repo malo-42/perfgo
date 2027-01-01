@@ -14,7 +14,7 @@ import (
 
 	"github.com/google/pprof/profile"
 
-	"github.com/malo-42/benchwatch/internal/bench"
+	"github.com/malo-42/perfgo/internal/bench"
 )
 
 // Sample types read from pprof profiles.

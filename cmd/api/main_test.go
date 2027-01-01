@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/httpapi"
-	"github.com/malo-42/benchwatch/internal/store"
-	"github.com/malo-42/benchwatch/internal/store/storetest"
+	"github.com/malo-42/perfgo/internal/httpapi"
+	"github.com/malo-42/perfgo/internal/store"
+	"github.com/malo-42/perfgo/internal/store/storetest"
 )
 
 // syncBuffer is a bytes.Buffer safe for the logger and the test.
@@ -39,15 +39,15 @@ func (s *syncBuffer) String() string {
 
 func TestRunBadConfig(t *testing.T) {
 	var stderr bytes.Buffer
-	env := map[string]string{"BENCHWATCH_PUBLIC_URL": "bench.example.com"}
+	env := map[string]string{"PERFGO_PUBLIC_URL": "bench.example.com"}
 	code := run(t.Context(), nil, func(k string) string { return env[k] }, io.Discard, &stderr)
-	if code != 2 || !strings.Contains(stderr.String(), "DATABASE_URL is required") || !strings.Contains(stderr.String(), "BENCHWATCH_PUBLIC_URL") {
+	if code != 2 || !strings.Contains(stderr.String(), "DATABASE_URL is required") || !strings.Contains(stderr.String(), "PERFGO_PUBLIC_URL") {
 		t.Errorf("run with a bad configuration = %d, %q; want 2 and every problem", code, stderr.String())
 	}
 }
 
 func TestRunFlags(t *testing.T) {
-	env := map[string]string{"DATABASE_URL": "postgres://db/bw", "BENCHWATCH_ADDR": freeAddr(t)}
+	env := map[string]string{"DATABASE_URL": "postgres://db/perfgo", "PERFGO_ADDR": freeAddr(t)}
 	getenv := func(k string) string { return env[k] }
 	for _, tt := range []struct {
 		args           []string
@@ -161,13 +161,13 @@ func readEvents(body io.ReadCloser, first chan<- string, ended chan<- struct{}) 
 // a GitHub App, sends requests over TCP, then stops it like SIGTERM would.
 func TestServe(t *testing.T) {
 	env := map[string]string{
-		"DATABASE_URL":                     storetest.URL(t),
-		"BENCHWATCH_ADDR":                  "127.0.0.1:0",
-		"BENCHWATCH_PUBLIC_URL":            "https://bench.example",
-		"BENCHWATCH_GITHUB_CLIENT_ID":      "Iv23test",
-		"BENCHWATCH_GITHUB_CLIENT_SECRET":  "client secret",
-		"BENCHWATCH_GITHUB_WEBHOOK_SECRET": "0123456789abcdef0123456789abcdef",
-		"BENCHWATCH_ADMIN_ADDR":            "127.0.0.1:0",
+		"DATABASE_URL":                 storetest.URL(t),
+		"PERFGO_ADDR":                  "127.0.0.1:0",
+		"PERFGO_PUBLIC_URL":            "https://bench.example",
+		"PERFGO_GITHUB_CLIENT_ID":      "Iv23test",
+		"PERFGO_GITHUB_CLIENT_SECRET":  "client secret",
+		"PERFGO_GITHUB_WEBHOOK_SECRET": "0123456789abcdef0123456789abcdef",
+		"PERFGO_ADMIN_ADDR":            "127.0.0.1:0",
 	}
 	ctx, stop := context.WithCancel(t.Context())
 	var logs syncBuffer
@@ -180,7 +180,7 @@ func TestServe(t *testing.T) {
 	for deadline := time.Now().Add(10 * time.Second); (base == "" || adminBase == "") && time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
 		if m := addr.FindStringSubmatch(logs.String()); m != nil {
 			base = "http://" + m[1]
-			env["BENCHWATCH_ADDR"] = m[1] // for -healthcheck
+			env["PERFGO_ADDR"] = m[1] // for -healthcheck
 		}
 		if m := adminAddr.FindStringSubmatch(logs.String()); m != nil {
 			adminBase = "http://" + m[1]
@@ -244,8 +244,8 @@ func TestServe(t *testing.T) {
 		t.Errorf("admin readyz: %d %s", code, body)
 	}
 	code, body := get(adminBase + "/metrics")
-	for _, want := range []string{`benchwatch_http_requests_total{code="401",route="GET /api/me"} 1`, `benchwatch_http_requests_total{code="200",route="web"} 1`,
-		"benchwatch_event_streams 0", "go_goroutines ", "process_resident_memory_bytes "} {
+	for _, want := range []string{`perfgo_http_requests_total{code="401",route="GET /api/me"} 1`, `perfgo_http_requests_total{code="200",route="web"} 1`,
+		"perfgo_event_streams 0", "go_goroutines ", "process_resident_memory_bytes "} {
 		if code != http.StatusOK || !strings.Contains(body, want) {
 			t.Errorf("admin metrics: %d, no %q", code, want)
 		}

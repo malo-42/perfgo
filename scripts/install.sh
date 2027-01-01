@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# install.sh sets up everything needed to build and test benchwatch on
+# install.sh sets up everything needed to build and test perfgo on
 # Fedora, natively or under WSL 2: the system packages, Go, golangci-lint,
-# sqlc, Node.js (for the dashboard) and Docker Engine. It only installs what is missing or outdated, so it
-# can be run again at any time. It calls sudo itself when it needs to.
+# sqlc, Node.js (for the dashboard) and Docker Engine. It only installs missing
+# or outdated tools, so it can be run again at any time. It calls sudo itself
+# when needed.
 #
 # Usage: make install    (or: bash scripts/install.sh)
 #
@@ -113,7 +114,7 @@ mode=
 if [ "$DRY_RUN" = 1 ]; then
 	mode=", dry run: nothing is changed"
 fi
-printf 'benchwatch setup on %s, %s, user %s%s\n' "$platform" "$arch" "$user" "$mode"
+printf 'perfgo setup on %s, %s, user %s%s\n' "$platform" "$arch" "$user" "$mode"
 orig_path=$PATH
 
 # --- system packages -----------------------------------------------------------
@@ -136,7 +137,7 @@ fi
 say "Go $GO_VERSION"
 current=
 if [ -x "$GOROOT_DIR/bin/go" ]; then
-	current=$(cd / && GOTOOLCHAIN=local "$GOROOT_DIR/bin/go" env GOVERSION 2>/dev/null || true)
+	current=$(cd / && GOTOOLCHAIN=local "$GOROOT_DIR/bin/go" env GOVERSION 2>/dev/null) || true
 	current=${current#go}
 fi
 if [ -n "$current" ] && version_ge "$current" "$GO_VERSION"; then
@@ -186,7 +187,7 @@ else
 	ok "adding $GOROOT_DIR/bin and $home_bin to the PATH in $rc"
 	# $PATH stays literal: it is expanded by the shell that reads the file.
 	# shellcheck disable=SC2016
-	block=$(printf '\n# Go and the tools installed with go install (added by benchwatch scripts/install.sh)\nexport PATH="%s/bin:%s:$PATH"\n' "$GOROOT_DIR" "$home_bin")
+	block=$(printf '\n# Go and the tools installed with go install (added by perfgo scripts/install.sh)\nexport PATH="%s/bin:%s:$PATH"\n' "$GOROOT_DIR" "$home_bin")
 	if [ "$DRY_RUN" = 1 ]; then
 		printf '    + append to %s:%s\n' "$rc" "$block"
 	else

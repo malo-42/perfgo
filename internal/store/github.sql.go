@@ -31,8 +31,9 @@ SELECT pg_advisory_xact_lock(hashtextextended('benchwatch.publish:' || $1::text,
 
 // LockPublication makes the publications that share a key wait for each
 // other until the end of the transaction, so that two workers never
-// create two check runs for one run, nor two comments on one pull
-// request.
+// create two check runs for one run, nor two comments on one pull request.
+// Its key is a stable internal identifier: changing it during a rolling
+// upgrade would let old and new workers publish concurrently.
 func (q *Queries) LockPublication(ctx context.Context, key string) error {
 	_, err := q.db.Exec(ctx, lockPublication, key)
 	return err

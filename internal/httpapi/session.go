@@ -8,11 +8,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 // SessionCookie is the name of the session cookie.
-const SessionCookie = "bw_session"
+const SessionCookie = "perfgo_session"
 
 // NewSessionToken returns a new random session token, for the cookie, and
 // its hash, for the database.

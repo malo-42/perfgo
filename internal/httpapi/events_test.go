@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 func TestHub(t *testing.T) {
@@ -316,14 +316,14 @@ func TestRunEvents(t *testing.T) {
 
 	// The streams are counted, but their durations would drown the others.
 	route := map[string]string{"route": "GET /api/runs/{id}/events"}
-	if n, _ := metricValue(t, f.reg, "benchwatch_http_requests_total", map[string]string{"route": route["route"], "code": "200"}); n < 3 {
+	if n, _ := metricValue(t, f.reg, "perfgo_http_requests_total", map[string]string{"route": route["route"], "code": "200"}); n < 3 {
 		t.Errorf("%v event streams counted, want 3 or more", n)
 	}
-	if _, ok := metricValue(t, f.reg, "benchwatch_http_request_duration_seconds", route); ok {
+	if _, ok := metricValue(t, f.reg, "perfgo_http_request_duration_seconds", route); ok {
 		t.Error("the duration of the event streams is recorded")
 	}
-	if n, ok := metricValue(t, f.reg, "benchwatch_event_streams", nil); !ok || n != 0 {
-		t.Errorf("benchwatch_event_streams = %v, %v; want 0", n, ok)
+	if n, ok := metricValue(t, f.reg, "perfgo_event_streams", nil); !ok || n != 0 {
+		t.Errorf("perfgo_event_streams = %v, %v; want 0", n, ok)
 	}
 }
 

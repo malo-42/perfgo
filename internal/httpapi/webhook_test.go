@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malo-42/benchwatch/internal/github"
-	"github.com/malo-42/benchwatch/internal/queue"
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/github"
+	"github.com/malo-42/perfgo/internal/queue"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 var webhookSecret = []byte("a webhook secret of the tests")
@@ -79,7 +79,7 @@ func TestWebhookChecks(t *testing.T) {
 	errorOf(t, w, http.StatusServiceUnavailable, CodeUnavailable)
 }
 
-// The payloads of the tests, with the fields that benchwatch reads.
+// The payloads of the tests, with the fields that perfgo reads.
 type (
 	hookRepo struct {
 		ID            int64  `json:"id"`
@@ -231,7 +231,7 @@ func TestWebhookFork(t *testing.T) {
 
 	// Anyone else waits for a maintainer.
 	w := deliver(t, h, "pull_request", prEvent("opened", 11, sha('4'), sha('c'), fork, "FIRST_TIME_CONTRIBUTOR"))
-	waiting := result(t, w, http.StatusAccepted, "run waiting for a maintainer to add the label benchwatch:run")
+	waiting := result(t, w, http.StatusAccepted, "run waiting for a maintainer to add the label perfgo:run")
 	if r := runOf(t, f.st, waiting.RunID); r.Status != "waiting" || r.StartedAt != nil {
 		t.Errorf("fork: %+v", r)
 	}
@@ -257,6 +257,17 @@ func TestWebhookFork(t *testing.T) {
 	if got := jobsOf(t, f.st, queue.KindApprove); len(got) != 1 || got[0] != fmt.Sprintf(`{"login": "carol", "run_id": %d}`, waiting.RunID) {
 		t.Errorf("approve jobs %q", got)
 	}
+	label.Label = &hookLabel{Name: "benchwatch:run"}
+	legacy := prEvent("labeled", 12, sha('5'), sha('c'), nil, "NONE")
+	legacy.Label = label.Label
+	legacyApproved := result(t, deliver(t, h, "pull_request", legacy), http.StatusAccepted, "approval by carol to be checked")
+	if legacyApproved.RunID != gone.RunID {
+		t.Errorf("legacy approval run %d, want %d", legacyApproved.RunID, gone.RunID)
+	}
+	if got := jobsOf(t, f.st, queue.KindApprove); len(got) != 2 {
+		t.Errorf("approve jobs after legacy approval = %q, want 2", got)
+	}
+
 	label.Number, label.PullRequest.Head.SHA = 10, sha('3')
 	result(t, deliver(t, h, "pull_request", label), http.StatusOK, "ignored: no run of 3333333 waits for approval")
 }
@@ -285,7 +296,7 @@ func TestWebhookPush(t *testing.T) {
 	result(t, deliver(t, h, "push", push("refs/tags/v1.0.0", zero, sha('7'), parserRepo)), http.StatusOK, "ignored: refs/tags/v1.0.0")
 	result(t, deliver(t, h, "push", push("refs/heads/main", zero, sha('7'), parserRepo)), http.StatusOK, "ignored: the branch was created")
 
-	// The first push of a repository that benchwatch did not know adds it.
+	// The first push of a repository that perfgo did not know adds it.
 	fresh := hookRepo{ID: 700, FullName: "acme/fresh", DefaultBranch: "trunk"}
 	pushed = result(t, deliver(t, h, "push", push("refs/heads/trunk", sha('8'), sha('9'), fresh)), http.StatusAccepted, "run queued")
 	repo, err := f.st.GetRepositoryByGitHubID(t.Context(), 700)

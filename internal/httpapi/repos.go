@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 // Permissions of a user on a repository, from the weakest.

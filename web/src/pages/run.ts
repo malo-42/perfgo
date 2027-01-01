@@ -132,8 +132,8 @@ function drawHead(head: HTMLElement, repo: Repo, run: RunDetail): void {
       h(
         "p",
         { class: "note" },
-        "This pull request comes from a fork: benchwatch runs its code only after a maintainer adds the label ",
-        h("code", {}, "benchwatch:run"),
+        "This pull request comes from a fork: perfgo runs its code only after a maintainer adds the label ",
+        h("code", {}, "perfgo:run"),
         ".",
       ),
     run.status === "failed" && run.error && h("pre", { class: "error" }, run.error),
@@ -249,7 +249,7 @@ async function showWhy(p: Page, repo: Repo, run: RunDetail, id: number, panel: H
     h(
       "p",
       { class: "muted small" },
-      "Probable causes, the most likely first: benchwatch crosses what the compiler decided with where the time goes in the profiles. ",
+      "Probable causes, the most likely first: perfgo crosses what the compiler decided with where the time goes in the profiles. ",
       "Check them against the code of commit ",
       h("a", { href: `https://github.com/${repo.full_name}/commit/${run.commit_sha}`, rel: "noopener noreferrer" }, h("code", {}, short(run.commit_sha))),
       ".",

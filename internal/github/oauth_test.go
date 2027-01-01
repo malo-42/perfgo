@@ -95,7 +95,7 @@ func fakeSignIn(t *testing.T) *httptest.Server {
 			}
 		case "2":
 			repos = append(repos, map[string]any{
-				"id": 5, "name": "benchwatch", "full_name": "malo/benchwatch", "owner": map[string]any{"login": "malo"},
+				"id": 5, "name": "perfgo", "full_name": "malo/perfgo", "owner": map[string]any{"login": "malo"},
 				"permissions": map[string]bool{"admin": true, "maintain": true, "push": true, "triage": true, "pull": true},
 			})
 		}
@@ -145,7 +145,7 @@ func TestUserAndRepositories(t *testing.T) {
 	if first.ID != 1000 || first.InstallationID != 1 || first.Permissions.Level() != PermissionRead {
 		t.Errorf("first = %+v", first)
 	}
-	if owner, name := last.OwnerName(); last.ID != 5 || last.InstallationID != 2 || owner+"/"+name != "malo/benchwatch" ||
+	if owner, name := last.OwnerName(); last.ID != 5 || last.InstallationID != 2 || owner+"/"+name != "malo/perfgo" ||
 		last.Permissions.Level() != PermissionAdmin {
 		t.Errorf("last = %+v", last)
 	}

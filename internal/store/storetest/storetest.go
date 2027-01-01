@@ -11,17 +11,28 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/malo-42/benchwatch/internal/store"
+	"github.com/malo-42/perfgo/internal/store"
 )
 
 // EnvURL is the variable that enables the database tests. It points at a
 // PostgreSQL server where the user can create databases, like
-// postgres://benchwatch:benchwatch@localhost:5432/benchwatch.
-const EnvURL = "BENCHWATCH_TEST_DATABASE_URL"
+// postgres://perfgo:***@localhost:5432/perfgo.
+const EnvURL = "PERFGO_TEST_DATABASE_URL"
+
+const legacyEnvURL = "BENCHWATCH_TEST_DATABASE_URL"
+
+// AdminURL returns the test server URL. The new variable wins; the legacy
+// name keeps existing development and CI setups from silently skipping tests.
+func AdminURL() string {
+	if admin := os.Getenv(EnvURL); admin != "" {
+		return admin
+	}
+	return os.Getenv(legacyEnvURL)
+}
 
 // New returns a store on a new database with every migration applied,
 // dropped at the end of the test. The test is skipped with -short or when
-// BENCHWATCH_TEST_DATABASE_URL is not set.
+// PERFGO_TEST_DATABASE_URL is not set.
 func New(t testing.TB) *store.Store {
 	t.Helper()
 	s, err := store.Open(t.Context(), URL(t))
@@ -42,15 +53,15 @@ func URL(t testing.TB) string {
 	if testing.Short() {
 		t.Skip("database test skipped with -short")
 	}
-	admin := os.Getenv(EnvURL)
+	admin := AdminURL()
 	if admin == "" {
-		t.Skip("database test skipped: " + EnvURL + " is not set")
+		t.Skip("database test skipped: " + EnvURL + " or " + legacyEnvURL + " is not set")
 	}
 	conn, err := pgx.Connect(t.Context(), admin)
 	if err != nil {
 		t.Fatal(err)
 	}
-	name := "bwtest_" + rand.Text()[:12]
+	name := "perfgotest_" + rand.Text()[:12]
 	ident := pgx.Identifier{name}.Sanitize()
 	if _, err := conn.Exec(t.Context(), "CREATE DATABASE "+ident); err != nil {
 		t.Fatal(err)

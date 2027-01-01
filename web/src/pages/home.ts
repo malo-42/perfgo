@@ -21,8 +21,8 @@ export async function homePage(p: Page): Promise<void> {
     h("h1", {}, "Repositories"),
     first.items.length === 0
       ? empty(
-          "No repository yet. Install the benchwatch GitHub App on a repository: it shows up here, ",
-          "and benchwatch measures its default branch at each push and its pull requests.",
+          "No repository yet. Install the perfgo GitHub App on a repository: it shows up here, ",
+          "and perfgo measures its default branch at each push and its pull requests.",
         )
       : list,
     more(

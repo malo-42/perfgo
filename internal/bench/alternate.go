@@ -7,7 +7,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/malo-42/benchwatch/internal/stats"
+	"github.com/malo-42/perfgo/internal/stats"
 )
 
 // The verdicts of a report row.
